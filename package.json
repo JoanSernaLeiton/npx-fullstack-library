@@ -1,6 +1,6 @@
 {
   "name": "nextjs-hackathon-stack",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "description": "Scaffold a full-stack Next.js hackathon starter",
   "type": "module",
   "bin": {
