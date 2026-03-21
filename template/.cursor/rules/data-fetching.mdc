@@ -1,0 +1,63 @@
+---
+description: TanStack Query vs RSC data fetching rules. RISK 1. Always applies.
+alwaysApply: true
+---
+
+# Data Fetching Rules (Risk 1: TanStack Query + RSC Boundary)
+
+## Hard Boundary
+
+| Use Case | Where |
+|---|---|
+| Initial page data | RSC `async` Server Component |
+| Background refresh / polling | TanStack Query |
+| User-triggered client reads | TanStack Query |
+| All mutations | Server Actions ONLY |
+
+**Never use TanStack Query mutations. Never use `useMutation`.**
+
+## WRONG ❌
+```typescript
+// ❌ Fetching initial data in a Client Component with TanStack Query
+"use client";
+export function UserProfile({ userId }: { userId: string }) {
+  const { data } = useQuery({
+    queryKey: ["user", userId],
+    queryFn: () => fetchUser(userId), // Initial data should come from RSC
+  });
+  return <div>{data?.name}</div>;
+}
+
+// ❌ Mutation with TanStack Query
+const mutation = useMutation({
+  mutationFn: (data) => updateUser(data), // Use Server Action instead
+});
+```
+
+## CORRECT ✅
+```typescript
+// ✅ Initial data from RSC, passed as prop
+export default async function UserPage({ params }: { params: { id: string } }) {
+  const user = await fetchUser(params.id); // RSC fetch
+  return <UserProfile initialUser={user} />;
+}
+
+// ✅ TanStack Query for background refresh only
+"use client";
+export function UserProfile({ initialUser }: { initialUser: User }) {
+  const { data: user } = useQuery({
+    queryKey: ["user", initialUser.id],
+    queryFn: () => fetchUser(initialUser.id),
+    initialData: initialUser, // Seeded from RSC
+    staleTime: 5 * 60 * 1000,
+  });
+  return <div>{user.name}</div>;
+}
+
+// ✅ Mutation via Server Action
+async function updateUserAction(formData: FormData) {
+  "use server";
+  await db.update(users).set({ name: formData.get("name") });
+  revalidatePath("/profile");
+}
+```

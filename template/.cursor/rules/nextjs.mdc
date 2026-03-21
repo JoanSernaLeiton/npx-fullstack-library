@@ -1,0 +1,46 @@
+---
+description: Next.js 15 App Router patterns.
+globs: ["src/app/**"]
+---
+
+# Next.js 15 Rules
+
+## App Router Conventions
+- `page.tsx` — public route page component
+- `layout.tsx` — shared layout (wraps child pages)
+- `loading.tsx` — Suspense boundary UI
+- `error.tsx` — Error boundary UI
+- `route.ts` — API route handler
+- `middleware.ts` — Edge middleware (project root)
+
+## Route Groups
+- `(auth)` — unauthenticated routes
+- `(protected)` — authenticated routes with RSC auth check
+
+## Data Fetching in RSC
+```typescript
+// ✅ Async Server Component — fetch directly
+export default async function Page() {
+  const data = await fetchData(); // No useState, no useEffect
+  return <ClientComponent initialData={data} />;
+}
+```
+
+## Route Handler Patterns
+```typescript
+// app/api/*/route.ts
+export async function POST(request: Request) {
+  const body = await request.json() as unknown;
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return Response.json({ error: "Invalid input" }, { status: 400 });
+  // ...
+}
+```
+
+## Metadata
+```typescript
+export const metadata: Metadata = {
+  title: "Page Title",
+  description: "Page description",
+};
+```

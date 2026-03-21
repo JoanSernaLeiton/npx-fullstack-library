@@ -1,0 +1,116 @@
+---
+description: TDD, Vitest, and Playwright testing standards.
+globs: ["**/*.test.*", "**/e2e/**"]
+---
+
+# Testing Standards
+
+## Iron Rules (Non-Negotiable)
+1. **NEVER modify a test to make it pass** — always fix the implementation code. Tests define the contract. If a test fails, the code is wrong, not the test.
+2. **Tests are immutable during GREEN phase** — only modify tests in RED phase (writing new ones) or REFACTOR phase (improving structure, never weakening assertions)
+3. **100% branch coverage** — every `if`, `else`, `switch`, `??`, `?.`, ternary, and `catch` must be exercised
+4. **Every edge case gets a test** — null/undefined, empty string, empty array, boundary values, error responses, timeout, concurrent calls
+5. **AAA is mandatory** — every test uses Arrange-Act-Assert with labeled comments
+
+## TDD Cycle
+1. **RED**: Write failing test describing desired behavior
+2. **GREEN**: Write minimum code to make it pass
+3. **REFACTOR**: Clean up while keeping tests green
+
+## AAA Pattern (Arrange-Act-Assert)
+
+Every test MUST follow the Arrange-Act-Assert structure. No exceptions.
+
+```typescript
+it("shows error message on invalid credentials", async () => {
+  // Arrange
+  const user = userEvent.setup();
+  mockSignIn.mockResolvedValue({ error: { message: "Invalid credentials" } });
+  render(<LoginForm />);
+
+  // Act
+  await user.type(screen.getByLabelText(/email/i), "test@example.com");
+  await user.type(screen.getByLabelText(/password/i), "password123");
+  await user.click(screen.getByRole("button", { name: /sign in/i }));
+
+  // Assert
+  expect(await screen.findByRole("alert")).toHaveTextContent("Invalid credentials");
+});
+```
+
+Rules:
+- **Arrange**: set up state, mocks, render
+- **Act**: perform the single action being tested
+- **Assert**: verify outcome — one logical assertion per test
+- Add blank lines between sections when all three are non-trivial
+- Never skip a section — if Act is empty, you are testing the wrong thing
+
+## Vitest (Unit + Integration)
+- Mock external dependencies only (HTTP calls, Supabase, DB)
+- Test behavior, not implementation details
+- Colocate tests with source: `features/auth/__tests__/`
+- 100% coverage is non-negotiable
+
+```typescript
+// ✅ AAA — tests behavior
+it("shows error message on invalid credentials", async () => {
+  // Arrange
+  mockSignIn.mockResolvedValue({ error: { message: "Invalid credentials" } });
+  render(<LoginForm />);
+
+  // Act
+  await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+  // Assert
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+});
+
+// ❌ No AAA — tests implementation details, brittle
+it("calls signInWithPassword with correct args", () => { ... });
+```
+
+## Playwright (E2E)
+- Use `data-testid` attributes for stable selectors
+- Page Object Pattern for complex flows
+- Every user flow needs an e2e test
+
+```typescript
+test("user can log in", async ({ page }) => {
+  // Arrange
+  await page.goto("/login");
+
+  // Act
+  await page.getByLabel(/email/i).fill("user@example.com");
+  await page.getByLabel(/password/i).fill("password123");
+  await page.getByRole("button", { name: /sign in/i }).click();
+
+  // Assert
+  await expect(page).toHaveURL("/");
+});
+```
+
+## Edge Case Checklist
+For every function, ask: what happens with...
+- null / undefined input
+- empty string / empty array / empty object
+- boundary values (0, -1, MAX_SAFE_INTEGER)
+- invalid types (wrong shape, missing fields)
+- API error responses (4xx, 5xx, network failure)
+- Loading / pending states
+- Concurrent calls / race conditions
+- Auth expired / missing session
+
+If any of these apply, write a test for it. No exceptions.
+
+## Coverage Thresholds
+```typescript
+// vitest.config.ts
+coverage: {
+  thresholds: {
+    branches: 100,
+    functions: 100,
+    lines: 100,
+    statements: 100,
+  },
+}
+```

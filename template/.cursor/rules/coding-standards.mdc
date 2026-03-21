@@ -1,0 +1,53 @@
+---
+description: Code quality standards. Always applies to all files.
+alwaysApply: true
+---
+
+# Coding Standards
+
+## Absolute Rules
+- **Zero `any`** — use `unknown` + type guards or proper generics. `@typescript-eslint/no-explicit-any: error`
+- **Zero comments** — code must be self-documenting through naming. If you need a comment, rename the function
+- **Zero magic numbers/strings** — use typed constants
+- **No `console.log`** in production code — `no-console: warn`
+- **No `!` non-null assertions** — use proper null checks
+
+## TDD (Test-Driven Development)
+1. **RED**: Write a failing test first
+2. **GREEN**: Write minimum code to pass the test
+3. **REFACTOR**: Improve code while tests stay green
+
+Never write implementation before tests exist.
+
+## TDD — Iron Rule
+- Tests define the contract. **NEVER modify a test to make it pass.**
+- If a test fails, the implementation is wrong — fix the code, not the test.
+- Only modify tests to: add new tests (RED), restructure without weakening (REFACTOR).
+- Weakening a test (removing assertions, loosening matchers, adding `.skip`) is a rejection-worthy offense.
+
+## SOLID Principles
+- **S**ingle Responsibility: one reason to change per module
+- **O**pen/Closed: extend behavior without modifying existing code
+- **L**iskov Substitution: subtypes must be substitutable for base types
+- **I**nterface Segregation: prefer small, focused interfaces
+- **D**ependency Inversion: depend on abstractions, not concretions
+
+## KISS & DRY
+- Simplest solution that works — no over-engineering
+- Three similar lines is better than a premature abstraction
+- Extract abstraction only when you have 3+ real use cases
+
+## Size Limits
+- Functions: max 20 lines
+- Files: max 200 lines
+- If exceeded, split by responsibility
+
+## Error Handling
+- Use `Result` types for expected failures
+- Never swallow errors silently
+- Always handle Promise rejections
+
+## Types
+- Prefer `type` over `interface` for data shapes
+- Use `satisfies` for type-checked literals
+- Use `as const` for immutable literals

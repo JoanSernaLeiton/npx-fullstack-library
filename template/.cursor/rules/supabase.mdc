@@ -1,0 +1,36 @@
+---
+description: Supabase + Drizzle rules. RISK 2 (schema drift).
+globs: ["src/shared/db/**", "src/shared/lib/supabase/**"]
+---
+
+# Supabase + Drizzle Rules (Risk 2: Zod Schema Drift)
+
+## Drizzle: Schema + Migrations ONLY
+```typescript
+// ✅ Use Drizzle for schema definition
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey(),
+  email: text("email").notNull(),
+});
+
+// ✅ Auto-generate Zod from Drizzle — zero manual Zod for DB types
+export const insertUserSchema = createInsertSchema(users);
+export const selectUserSchema = createSelectSchema(users);
+
+// ❌ NEVER write Zod schemas manually for DB types
+const userSchema = z.object({ id: z.string(), email: z.string() }); // WRONG
+```
+
+## Runtime Queries: supabase-js (RLS active)
+```typescript
+// ✅ Runtime queries via supabase-js
+const { data, error } = await supabase.from("users").select("*").eq("id", userId);
+
+// ❌ Never use Drizzle for runtime queries
+const users = await db.select().from(usersTable); // WRONG — bypasses RLS
+```
+
+## RLS Mandate
+- Enable RLS on ALL tables in Supabase dashboard
+- Every table must have explicit policies
+- Test RLS policies in migrations

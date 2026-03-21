@@ -1,0 +1,33 @@
+---
+description: shadcn/ui and Tailwind v4 component standards.
+globs: ["src/**/components/**"]
+---
+
+# Component Standards
+
+## shadcn/ui
+- Use shadcn/ui components from `@/shared/components/ui/`
+- Never build custom UI primitives when shadcn has one
+- Extend with `className` prop via `cn()` utility
+- New York style, CSS variables for theming
+
+## Tailwind v4
+- CSS-native config via `@theme {}` in CSS
+- No `tailwind.config.js` — all config in `tailwind.css`
+- No inline styles, no CSS modules
+- Use Tailwind utility classes only
+
+## Accessibility (Required)
+- Semantic HTML elements (`<button>`, `<nav>`, `<main>`, etc.)
+- ARIA labels for interactive elements without visible text
+- Keyboard navigation support
+- Color contrast ratios (WCAG AA minimum)
+- `role="alert"` for error messages
+
+## Server vs Client Components
+- Default to Server Components (no `"use client"`)
+- Add `"use client"` only when you need:
+  - Event handlers (`onClick`, `onChange`, etc.)
+  - Hooks (`useState`, `useEffect`, etc.)
+  - Browser APIs
+- Keep Client Components small — push them to leaf nodes

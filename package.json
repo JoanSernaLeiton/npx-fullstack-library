@@ -1,0 +1,54 @@
+{
+  "name": "nextjs-hackathon-stack",
+  "version": "0.1.23",
+  "description": "Scaffold a full-stack Next.js hackathon starter",
+  "type": "module",
+  "bin": {
+    "nextjs-hackathon-stack": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "template"
+  ],
+  "license": "MIT",
+  "author": "nextjs-hackathon-stack contributors",
+  "keywords": [
+    "nextjs",
+    "hackathon",
+    "scaffold",
+    "cli",
+    "supabase",
+    "tailwind",
+    "drizzle",
+    "tanstack-query",
+    "shadcn",
+    "gemini",
+    "starter"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/nextjs-hackathon-stack"
+  },
+  "homepage": "https://github.com/yourusername/nextjs-hackathon-stack#readme",
+  "bugs": {
+    "url": "https://github.com/yourusername/nextjs-hackathon-stack/issues"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.9.0",
+    "commander": "^13.0.0",
+    "picocolors": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

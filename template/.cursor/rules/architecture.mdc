@@ -1,0 +1,42 @@
+---
+description: Feature-based architecture rules. Always applies.
+alwaysApply: true
+---
+
+# Architecture Rules
+
+## Feature-Based Structure
+```
+features/
+└── <feature-name>/
+    ├── components/     # React components
+    ├── actions/        # Server Actions (*.action.ts)
+    ├── hooks/          # React hooks (use-*.ts)
+    ├── api/            # Route handlers (route.ts)
+    └── __tests__/      # Colocated tests
+```
+
+## Dependency Direction
+```
+features/* → shared/*   ✅
+shared/* → features/*   ❌ (circular dependency)
+features/a → features/b ❌ (cross-feature import)
+```
+
+If two features share logic, move it to `shared/`.
+
+## Layer Rules
+- `app/` — routing, layouts, RSC data fetching
+- `features/` — feature business logic, UI, actions
+- `shared/lib/` — infrastructure (supabase, ai, db)
+- `shared/components/` — design system components
+
+## Error Boundaries
+- Place at route level (`app/(protected)/layout.tsx`)
+- Never let unhandled errors propagate to root
+
+## Server Actions
+- File naming: `name.action.ts`
+- Always `"use server"` at top of file
+- Validate input with Zod before any business logic
+- Return typed result objects, use `redirect()` for navigation
