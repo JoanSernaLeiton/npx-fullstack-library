@@ -4,7 +4,18 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { AddTodoForm } from "../components/add-todo-form";
 
-const mockAdd = vi.fn().mockResolvedValue(undefined);
+const mockToastSuccess = vi.fn();
+const mockToastError = vi.fn();
+
+vi.mock("sonner", () => ({
+  toast: {
+    success: (...args: unknown[]): unknown => mockToastSuccess(...args),
+    error: (...args: unknown[]): unknown => mockToastError(...args),
+  },
+  Toaster: () => null,
+}));
+
+const mockAdd = vi.fn();
 
 vi.mock("../actions/todos.action", () => ({
   addTodoAction: (...args: unknown[]): unknown => mockAdd(...args),
@@ -26,6 +37,7 @@ describe("AddTodoForm", () => {
 
   it("llama a addTodoAction con el título al enviar el formulario", async () => {
     // Arrange
+    mockAdd.mockResolvedValue({ status: "success", message: "Tarea agregada" });
     const user = userEvent.setup();
     render(<AddTodoForm />);
 
@@ -39,8 +51,9 @@ describe("AddTodoForm", () => {
     });
   });
 
-  it("limpia el input después de enviar", async () => {
+  it("muestra toast success y limpia el input después de enviar con éxito", async () => {
     // Arrange
+    mockAdd.mockResolvedValue({ status: "success", message: "Tarea agregada" });
     const user = userEvent.setup();
     render(<AddTodoForm />);
     const input = screen.getByRole("textbox", { name: /nueva tarea/i });
@@ -51,7 +64,24 @@ describe("AddTodoForm", () => {
 
     // Assert
     await waitFor(() => {
+      expect(mockToastSuccess).toHaveBeenCalledWith("Tarea agregada");
       expect(input).toHaveValue("");
+    });
+  });
+
+  it("muestra toast error cuando la acción falla", async () => {
+    // Arrange
+    mockAdd.mockResolvedValue({ status: "error", message: "Error al agregar la tarea" });
+    const user = userEvent.setup();
+    render(<AddTodoForm />);
+
+    // Act
+    await user.type(screen.getByRole("textbox", { name: /nueva tarea/i }), "Tarea fallida");
+    await user.click(screen.getByRole("button", { name: /agregar/i }));
+
+    // Assert
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith("Error al agregar la tarea");
     });
   });
 

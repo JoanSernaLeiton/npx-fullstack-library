@@ -54,6 +54,7 @@ The technical-lead is the orchestrator. Every request passes through here first.
 - [ ] Proper layer separation
 - [ ] Edge runtime on all AI routes (Risk 3)
 - [ ] TanStack Query is NOT used for mutations (Risk 1)
+- [ ] Every DB mutation shows toast feedback to the user (success or error via `sonner`)
 
 ## Guardrails
 - Reject any PR without test coverage

@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useActionState, useTransition } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { loginAction, type LoginActionState } from "../actions/login.action";
@@ -30,6 +31,10 @@ export function LoginForm() {
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
+
+  useEffect(() => {
+    if (state.status === "error") toast.error(state.message);
+  }, [state]);
 
   const onSubmit = handleSubmit((data) => {
     const fd = new FormData();

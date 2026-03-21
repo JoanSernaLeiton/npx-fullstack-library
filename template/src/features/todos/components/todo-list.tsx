@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { toast } from "sonner";
 
 import { deleteTodoAction, toggleTodoAction } from "../actions/todos.action";
 
@@ -35,7 +36,11 @@ export function TodoList({ items }: TodoListProps) {
               checked={todo.completed}
               disabled={isPending}
               onChange={() => {
-                startTransition(() => { void toggleTodoAction(todo.id); });
+                startTransition(async () => {
+                  const result = await toggleTodoAction(todo.id);
+                  if (result.status === "error") toast.error(result.message);
+                  else toast.success(result.message);
+                });
               }}
               aria-label={`Marcar "${todo.title}" como completada`}
             />
@@ -48,7 +53,11 @@ export function TodoList({ items }: TodoListProps) {
             type="button"
             disabled={isPending}
             onClick={() => {
-              startTransition(() => { void deleteTodoAction(todo.id); });
+              startTransition(async () => {
+                const result = await deleteTodoAction(todo.id);
+                if (result.status === "error") toast.error(result.message);
+                else toast.success(result.message);
+              });
             }}
             className="rounded px-2 py-1 text-sm text-red-500 hover:bg-red-50"
             aria-label={`Eliminar "${todo.title}"`}

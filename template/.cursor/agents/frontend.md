@@ -39,6 +39,15 @@ export function InteractiveComponent() {
 }
 ```
 
+## Toast Feedback
+
+All user-initiated actions that modify the database must show a toast (success or error) via `sonner`. Never let a mutation complete silently.
+
+- Call `toast.success(message)` on success, `toast.error(message)` on failure
+- For direct action calls: read the returned `ActionResult` and show the toast immediately
+- For `useActionState` forms: use a `useEffect` on state changes to trigger toasts
+- Exception: if the action redirects to another page, no success toast is needed
+
 ## Guardrails
 - Write RTL tests for every component
 - Verify a11y before marking work done

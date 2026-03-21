@@ -4,6 +4,16 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { LoginForm } from "../components/login-form";
 
+const mockToastError = vi.fn();
+
+vi.mock("sonner", () => ({
+  toast: {
+    success: vi.fn(),
+    error: (...args: unknown[]): unknown => mockToastError(...args),
+  },
+  Toaster: () => null,
+}));
+
 const mockLoginAction = vi.fn().mockResolvedValue({ status: "idle" });
 
 vi.mock("../actions/login.action", () => ({
@@ -75,7 +85,7 @@ describe("LoginForm", () => {
     });
   });
 
-  it("displays server-side error message when action returns error", async () => {
+  it("displays server-side error message and toast when action returns error", async () => {
     // Arrange
     mockLoginAction.mockResolvedValue({ status: "error", message: "Invalid credentials" });
     const user = userEvent.setup();
@@ -90,6 +100,7 @@ describe("LoginForm", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert")).toBeInTheDocument();
       expect(screen.getByText(/invalid credentials/i)).toBeInTheDocument();
+      expect(mockToastError).toHaveBeenCalledWith("Invalid credentials");
     });
   });
 });

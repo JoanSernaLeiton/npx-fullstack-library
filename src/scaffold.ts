@@ -90,7 +90,7 @@ export async function scaffold(projectName: string, skipInstall: boolean): Promi
       spinner.stop("shadcn/ui init failed — run manually: npx shadcn@latest init");
     }
 
-    const components = ["button", "input", "card", "form", "label"];
+    const components = ["button", "input", "card", "form", "label", "sonner"];
     for (const component of components) {
       spinner.start(`Adding shadcn/ui component: ${component}`);
       try {

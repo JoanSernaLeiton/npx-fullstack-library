@@ -40,3 +40,5 @@ If two features share logic, move it to `shared/`.
 - Always `"use server"` at top of file
 - Validate input with Zod before any business logic
 - Return typed result objects, use `redirect()` for navigation
+- Actions that mutate data must return `ActionResult` from `@/shared/lib/action-result` — never return `void`
+- The calling component is responsible for showing `toast.success()` / `toast.error()` based on the result

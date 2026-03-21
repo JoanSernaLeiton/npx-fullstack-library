@@ -1,11 +1,22 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { TodoList } from "../components/todo-list";
 
-const mockToggle = vi.fn().mockResolvedValue(undefined);
-const mockDelete = vi.fn().mockResolvedValue(undefined);
+const mockToastSuccess = vi.fn();
+const mockToastError = vi.fn();
+
+vi.mock("sonner", () => ({
+  toast: {
+    success: (...args: unknown[]): unknown => mockToastSuccess(...args),
+    error: (...args: unknown[]): unknown => mockToastError(...args),
+  },
+  Toaster: () => null,
+}));
+
+const mockToggle = vi.fn();
+const mockDelete = vi.fn();
 
 vi.mock("../actions/todos.action", () => ({
   toggleTodoAction: (...args: unknown[]): unknown => mockToggle(...args),
@@ -59,8 +70,9 @@ describe("TodoList", () => {
     expect(screen.getByText("Comprar leche")).toHaveClass("line-through");
   });
 
-  it("llama a toggleTodoAction al cambiar el checkbox", async () => {
+  it("llama a toggleTodoAction al cambiar el checkbox y muestra toast success", async () => {
     // Arrange
+    mockToggle.mockResolvedValue({ status: "success", message: "Tarea actualizada" });
     const user = userEvent.setup();
     render(<TodoList items={[baseTodo]} />);
 
@@ -68,11 +80,30 @@ describe("TodoList", () => {
     await user.click(screen.getByRole("checkbox"));
 
     // Assert
-    expect(mockToggle).toHaveBeenCalledWith("1");
+    await waitFor(() => {
+      expect(mockToggle).toHaveBeenCalledWith("1");
+      expect(mockToastSuccess).toHaveBeenCalledWith("Tarea actualizada");
+    });
   });
 
-  it("llama a deleteTodoAction al pulsar Eliminar", async () => {
+  it("muestra toast error cuando toggleTodoAction falla", async () => {
     // Arrange
+    mockToggle.mockResolvedValue({ status: "error", message: "Error al actualizar la tarea" });
+    const user = userEvent.setup();
+    render(<TodoList items={[baseTodo]} />);
+
+    // Act
+    await user.click(screen.getByRole("checkbox"));
+
+    // Assert
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith("Error al actualizar la tarea");
+    });
+  });
+
+  it("llama a deleteTodoAction al pulsar Eliminar y muestra toast success", async () => {
+    // Arrange
+    mockDelete.mockResolvedValue({ status: "success", message: "Tarea eliminada" });
     const user = userEvent.setup();
     render(<TodoList items={[baseTodo]} />);
 
@@ -80,6 +111,24 @@ describe("TodoList", () => {
     await user.click(screen.getByRole("button", { name: /eliminar/i }));
 
     // Assert
-    expect(mockDelete).toHaveBeenCalledWith("1");
+    await waitFor(() => {
+      expect(mockDelete).toHaveBeenCalledWith("1");
+      expect(mockToastSuccess).toHaveBeenCalledWith("Tarea eliminada");
+    });
+  });
+
+  it("muestra toast error cuando deleteTodoAction falla", async () => {
+    // Arrange
+    mockDelete.mockResolvedValue({ status: "error", message: "Error al eliminar la tarea" });
+    const user = userEvent.setup();
+    render(<TodoList items={[baseTodo]} />);
+
+    // Act
+    await user.click(screen.getByRole("button", { name: /eliminar/i }));
+
+    // Assert
+    await waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith("Error al eliminar la tarea");
+    });
   });
 });

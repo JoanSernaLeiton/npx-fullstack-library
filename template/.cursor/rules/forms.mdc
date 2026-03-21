@@ -57,3 +57,37 @@ export async function myAction(_prev: State, formData: FormData): Promise<State>
   redirect("/success");
 }
 ```
+
+## Toast Feedback
+
+Every action that affects the database MUST show a toast to the user. No mutation should complete silently.
+
+- Use `toast.success(message)` for successful operations
+- Use `toast.error(message)` for failed operations
+- Import `toast` from `sonner`
+- Server actions that mutate data must return `ActionResult` from `@/shared/lib/action-result` (not `void`)
+- Exception: if the action redirects to another page on success, no success toast is needed (the user sees the new page)
+
+### Pattern A — Direct action call (button onClick, non-`useActionState` forms)
+```typescript
+import { toast } from "sonner";
+import type { ActionResult } from "@/shared/lib/action-result";
+
+startTransition(async () => {
+  const result = await myAction(id);
+  if (result.status === "success") toast.success(result.message);
+  else toast.error(result.message);
+});
+```
+
+### Pattern B — `useActionState` forms
+```typescript
+import { useEffect } from "react";
+import { toast } from "sonner";
+
+const [state, formAction] = useActionState(myAction, { status: "idle" });
+
+useEffect(() => {
+  if (state.status === "error") toast.error(state.message);
+}, [state]);
+```

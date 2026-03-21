@@ -51,3 +51,10 @@ Never write implementation before tests exist.
 - Prefer `type` over `interface` for data shapes
 - Use `satisfies` for type-checked literals
 - Use `as const` for immutable literals
+
+## Pre-commit Quality Gates
+Every commit must pass two sequential gates:
+1. **lint-staged** — runs `eslint --max-warnings 0` on staged `.ts/.tsx` files. Any lint warning or error blocks the commit immediately (before the slower test suite runs).
+2. **Full test suite** — runs `vitest run --coverage` with 100% branch/function/line/statement coverage required.
+
+Code that fails either gate cannot be committed.

@@ -37,20 +37,21 @@ describe("addTodoAction", () => {
     vi.clearAllMocks();
   });
 
-  it("no hace nada si el título está vacío", async () => {
+  it("retorna error si el título está vacío", async () => {
     // Arrange
     const { addTodoAction } = await import("../actions/todos.action");
     const fd = new FormData();
     fd.set("title", "  ");
 
     // Act
-    await addTodoAction(fd);
+    const result = await addTodoAction(fd);
 
     // Assert
+    expect(result.status).toBe("error");
     expect(mockInsert).not.toHaveBeenCalled();
   });
 
-  it("no hace nada si no hay usuario autenticado", async () => {
+  it("retorna error si no hay usuario autenticado", async () => {
     // Arrange
     mockGetUser.mockResolvedValue({ data: { user: null } });
     const { addTodoAction } = await import("../actions/todos.action");
@@ -58,13 +59,14 @@ describe("addTodoAction", () => {
     fd.set("title", "Mi tarea");
 
     // Act
-    await addTodoAction(fd);
+    const result = await addTodoAction(fd);
 
     // Assert
+    expect(result.status).toBe("error");
     expect(mockInsert).not.toHaveBeenCalled();
   });
 
-  it("inserta la tarea y llama a revalidatePath cuando el usuario existe", async () => {
+  it("inserta la tarea, llama a revalidatePath y retorna success cuando el usuario existe", async () => {
     // Arrange
     mockGetUser.mockResolvedValue({ data: { user: { id: "u1" } } });
     mockInsert.mockResolvedValue(undefined);
@@ -73,23 +75,40 @@ describe("addTodoAction", () => {
     fd.set("title", "Nueva tarea");
 
     // Act
-    await addTodoAction(fd);
+    const result = await addTodoAction(fd);
 
     // Assert
+    expect(result.status).toBe("success");
     expect(mockInsert).toHaveBeenCalledWith({ userId: "u1", title: "Nueva tarea" });
     expect(mockRevalidatePath).toHaveBeenCalledWith("/");
   });
 
-  it("no hace nada si el campo title no está presente", async () => {
+  it("retorna error si el campo title no está presente", async () => {
     // Arrange
     const { addTodoAction } = await import("../actions/todos.action");
     const fd = new FormData();
 
     // Act
-    await addTodoAction(fd);
+    const result = await addTodoAction(fd);
 
     // Assert
+    expect(result.status).toBe("error");
     expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it("retorna error si la inserción lanza una excepción", async () => {
+    // Arrange
+    mockGetUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+    mockInsert.mockRejectedValue(new Error("DB error"));
+    const { addTodoAction } = await import("../actions/todos.action");
+    const fd = new FormData();
+    fd.set("title", "Tarea fallida");
+
+    // Act
+    const result = await addTodoAction(fd);
+
+    // Assert
+    expect(result.status).toBe("error");
   });
 });
 
@@ -98,30 +117,44 @@ describe("toggleTodoAction", () => {
     vi.clearAllMocks();
   });
 
-  it("no hace nada si la tarea no existe", async () => {
+  it("retorna error si la tarea no existe", async () => {
     // Arrange
     mockSelectWhere.mockResolvedValue([]);
     const { toggleTodoAction } = await import("../actions/todos.action");
 
     // Act
-    await toggleTodoAction("non-existent-id");
+    const result = await toggleTodoAction("non-existent-id");
 
     // Assert
+    expect(result.status).toBe("error");
     expect(mockUpdate).not.toHaveBeenCalled();
   });
 
-  it("invierte completed y llama a revalidatePath", async () => {
+  it("invierte completed, llama a revalidatePath y retorna success", async () => {
     // Arrange
     mockSelectWhere.mockResolvedValue([{ id: "1", completed: false }]);
     mockUpdate.mockResolvedValue(undefined);
     const { toggleTodoAction } = await import("../actions/todos.action");
 
     // Act
-    await toggleTodoAction("1");
+    const result = await toggleTodoAction("1");
 
     // Assert
+    expect(result.status).toBe("success");
     expect(mockUpdate).toHaveBeenCalled();
     expect(mockRevalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("retorna error si la actualización lanza una excepción", async () => {
+    // Arrange
+    mockSelectWhere.mockRejectedValue(new Error("DB error"));
+    const { toggleTodoAction } = await import("../actions/todos.action");
+
+    // Act
+    const result = await toggleTodoAction("1");
+
+    // Assert
+    expect(result.status).toBe("error");
   });
 });
 
@@ -130,16 +163,29 @@ describe("deleteTodoAction", () => {
     vi.clearAllMocks();
   });
 
-  it("elimina la tarea y llama a revalidatePath", async () => {
+  it("elimina la tarea, llama a revalidatePath y retorna success", async () => {
     // Arrange
     mockDelete.mockResolvedValue(undefined);
     const { deleteTodoAction } = await import("../actions/todos.action");
 
     // Act
-    await deleteTodoAction("1");
+    const result = await deleteTodoAction("1");
 
     // Assert
+    expect(result.status).toBe("success");
     expect(mockDelete).toHaveBeenCalled();
     expect(mockRevalidatePath).toHaveBeenCalledWith("/");
+  });
+
+  it("retorna error si la eliminación lanza una excepción", async () => {
+    // Arrange
+    mockDelete.mockRejectedValue(new Error("DB error"));
+    const { deleteTodoAction } = await import("../actions/todos.action");
+
+    // Act
+    const result = await deleteTodoAction("1");
+
+    // Assert
+    expect(result.status).toBe("error");
   });
 });

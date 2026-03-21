@@ -81,3 +81,4 @@ export async function createUser(formData: FormData) {
 - Never expose `DATABASE_URL` to the browser
 - RLS policies are required before any table goes to production
 - Validate all mutation inputs with Zod on the server side
+- Server actions that mutate data must return `ActionResult` from `@/shared/lib/action-result` — never return `void`. This enables the frontend to show toast feedback.

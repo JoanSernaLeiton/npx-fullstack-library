@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useTransition } from "react";
+import { toast } from "sonner";
 
 import { addTodoAction } from "../actions/todos.action";
 
@@ -14,8 +15,13 @@ export function AddTodoForm() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     startTransition(async () => {
-      await addTodoAction(formData);
-      if (inputRef.current) inputRef.current.value = "";
+      const result = await addTodoAction(formData);
+      if (result.status === "success") {
+        toast.success(result.message);
+        if (inputRef.current) inputRef.current.value = "";
+      } else {
+        toast.error(result.message);
+      }
     });
   }
 
