@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/shared/db";
 import { todos } from "@/shared/db/schema";
-import { createClient } from "@/shared/lib/supabase/server";
 import type { ActionResult } from "@/shared/lib/action-result";
+import { createClient } from "@/shared/lib/supabase/server";
 
 export async function addTodoAction(formData: FormData): Promise<ActionResult> {
   const title = formData.get("title");
