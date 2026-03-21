@@ -8,12 +8,12 @@ vi.mock("@/features/auth/components/login-form", () => ({
 }));
 
 describe("LoginPage", () => {
-  it("renders the welcome heading", () => {
+  it("renders the welcome heading in Spanish", () => {
     // Arrange + Act
     render(<LoginPage />);
 
     // Assert
-    expect(screen.getByText(/welcome back/i)).toBeInTheDocument();
+    expect(screen.getByText(/bienvenido de nuevo/i)).toBeInTheDocument();
   });
 
   it("renders the LoginForm component", () => {
@@ -24,11 +24,11 @@ describe("LoginPage", () => {
     expect(screen.getByTestId("login-form")).toBeInTheDocument();
   });
 
-  it("renders the sign-in description", () => {
+  it("renders the sign-in description in Spanish", () => {
     // Arrange + Act
     render(<LoginPage />);
 
     // Assert
-    expect(screen.getByText(/sign in to your account/i)).toBeInTheDocument();
+    expect(screen.getByText(/inicia sesión en tu cuenta/i)).toBeInTheDocument();
   });
 });
