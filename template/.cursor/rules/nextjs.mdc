@@ -1,9 +1,9 @@
 ---
-description: Next.js 15 App Router patterns.
+description: Next.js 16 App Router patterns.
 globs: ["src/app/**"]
 ---
 
-# Next.js 15 Rules
+# Next.js 16 Rules
 
 ## App Router Conventions
 - `page.tsx` — public route page component
@@ -11,7 +11,7 @@ globs: ["src/app/**"]
 - `loading.tsx` — Suspense boundary UI
 - `error.tsx` — Error boundary UI
 - `route.ts` — API route handler
-- `middleware.ts` — Edge middleware (project root)
+- `proxy.ts` — Request proxy (project root, Node.js runtime)
 
 ## Route Groups
 - `(auth)` — unauthenticated routes

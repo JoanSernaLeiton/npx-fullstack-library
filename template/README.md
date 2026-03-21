@@ -1,12 +1,12 @@
 # {{projectName}}
 
-Full-stack Next.js 15 hackathon starter.
+Full-stack Next.js 16 hackathon starter.
 
 ## Stack
 
 | Layer | Tool |
 |---|---|
-| Framework | Next.js 15 + App Router |
+| Framework | Next.js 16 + App Router |
 | Database | Supabase (PostgreSQL) |
 | Auth | Supabase Auth |
 | ORM | Drizzle (schema + migrations) |

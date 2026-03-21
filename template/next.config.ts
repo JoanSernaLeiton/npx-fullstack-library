@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
+  logging: {
+    browserToTerminal: true,
+  },
   turbopack: {
     root: import.meta.dirname,
   },

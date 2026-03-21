@@ -12,7 +12,7 @@ readonly: true
 ### Authentication & Authorization
 - [ ] Supabase RLS enabled on all tables
 - [ ] Auth check in every protected API route
-- [ ] Session validation in middleware
+- [ ] Session validation in proxy
 - [ ] No hardcoded credentials or API keys
 
 ### Input Validation

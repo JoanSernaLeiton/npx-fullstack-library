@@ -29,7 +29,7 @@ For each table in `src/shared/db/schema.ts`:
 - Confirm explicit policies exist
 
 ### 4. Auth Coverage
-- Verify `middleware.ts` protects all non-public routes
+- Verify `proxy.ts` protects all non-public routes
 - Check every `route.ts` in protected features has auth check
 - Verify `app/(protected)/layout.tsx` has server-side auth check
 
