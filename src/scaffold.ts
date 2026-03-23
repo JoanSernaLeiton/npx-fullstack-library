@@ -40,9 +40,15 @@ function copyDir(
     if (stat.isSymbolicLink()) {
       const target = readlinkSync(srcPath);
       const resolvedTarget = resolve(dirname(srcPath), target);
-      // Copy file symlinks as real files so they work in the scaffolded project
-      if (existsSync(resolvedTarget) && lstatSync(resolvedTarget).isFile()) {
-        cpSync(resolvedTarget, destPath);
+      if (existsSync(resolvedTarget)) {
+        const resolvedStat = lstatSync(resolvedTarget);
+        if (resolvedStat.isFile()) {
+          cpSync(resolvedTarget, destPath);
+        } else if (resolvedStat.isDirectory()) {
+          cpSync(resolvedTarget, destPath, { recursive: true });
+        } else {
+          symlinkSync(target, destPath);
+        }
       } else {
         symlinkSync(target, destPath);
       }

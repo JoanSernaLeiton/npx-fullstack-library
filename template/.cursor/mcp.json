@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "memory": {
-      "command": "memory",
-      "args": ["server"]
+      "command": "python3",
+      "args": ["-m", "mcp_memory_service", "server"]
     }
   }
 }
