@@ -17,28 +17,8 @@ Or for a specific branch:
 git diff develop...<branch-name>
 ```
 
-### 2. Check Each Changed File Against:
-
-#### Code Quality
-- Zero `any` types
-- Zero comments
-- Functions ≤ 20 lines, files ≤ 200 lines
-- No magic numbers/strings
-
-#### Tests
-- Test files exist for every changed source file
-- Tests cover new code paths
-- No implementation-detail testing
-
-#### Architecture
-- Correct imports (features → shared only)
-- Server Actions for mutations
-- Edge runtime on AI routes
-
-#### Security
-- Input validation at boundaries
-- Auth checks present
-- No exposed secrets
+### 2. Check Each Changed File
+Apply the full checklist from `references/review-checklist.md` — covers code quality, tests, architecture, security, performance, and accessibility.
 
 ### 3. Generate Report
 ```

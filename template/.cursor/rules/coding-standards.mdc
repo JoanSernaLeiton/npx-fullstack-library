@@ -7,10 +7,11 @@ alwaysApply: true
 
 ## Absolute Rules
 - **Zero `any`** — use `unknown` + type guards or proper generics. `@typescript-eslint/no-explicit-any: error`
-- **Zero comments** — code must be self-documenting through naming. If you need a comment, rename the function
+- **Zero comments in production code** — code must be self-documenting through naming. Test AAA labels (`// Arrange`, `// Act`, `// Assert`) are required in tests.
 - **Zero magic numbers/strings** — use typed constants
 - **No `console.log`** in production code — `no-console: warn`
 - **No `!` non-null assertions** — use proper null checks
+- **No `eslint-disable` inline comments** — fix the code instead. If a rule conflict is truly unavoidable (e.g. third-party API with no non-deprecated alternative), add a file-level override in `eslint.config.ts` with a `// TODO` comment explaining why.
 
 ## TDD (Test-Driven Development)
 1. **RED**: Write a failing test first
@@ -51,6 +52,16 @@ Never write implementation before tests exist.
 - Prefer `type` over `interface` for data shapes
 - Use `satisfies` for type-checked literals
 - Use `as const` for immutable literals
+- **Never use `as` type assertions for data from external sources** (DB, API, user input). Use Zod `.parse()` or `.safeParse()` to validate and type runtime data. `as const` is acceptable for literals.
+
+```typescript
+// ✅
+const schema = z.array(supportItemSchema);
+const items = schema.parse(data);
+
+// ❌
+const items = data as SupportListItem[];
+```
 
 ## Pre-commit Quality Gates
 Every commit must pass two sequential gates:

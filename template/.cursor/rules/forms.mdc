@@ -58,6 +58,10 @@ export async function myAction(_prev: State, formData: FormData): Promise<State>
 }
 ```
 
+## Shared Schema
+
+Share the Zod schema between client and server from a single source (e.g., `lib/schemas.ts` or the Drizzle-generated schema via `drizzle-zod`) to avoid drift. The template above defines `schema` twice as an illustration — in production, import it from a shared module.
+
 ## Toast Feedback
 
 Every action that affects the database MUST show a toast to the user. No mutation should complete silently.

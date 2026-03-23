@@ -1,0 +1,1 @@
+../../.cursor/agents/test-qa.md

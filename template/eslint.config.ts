@@ -65,6 +65,12 @@ export default tseslint.config(
     rules: { "no-console": "off" },
   },
   {
-    ignores: [".next/**", "node_modules/**", "dist/**", "eslint.config.ts", "next-env.d.ts", "next.config.ts", "playwright.config.ts", "drizzle.config.ts", "vitest.config.ts", "postcss.config.mjs"],
+    // TODO: @supabase/ssr exports createServerClient as deprecated while the replacement
+    // API is not yet stable. Remove this override once the package provides a non-deprecated alternative.
+    files: ["src/shared/lib/supabase/server.ts", "src/shared/lib/supabase/middleware.ts"],
+    rules: { "@typescript-eslint/no-deprecated": "off" },
+  },
+  {
+    ignores: [".next/**", "node_modules/**", "dist/**", "coverage/**", "eslint.config.ts", "next-env.d.ts", "next.config.ts", "playwright.config.ts", "drizzle.config.ts", "vitest.config.ts", "postcss.config.mjs"],
   }
 );

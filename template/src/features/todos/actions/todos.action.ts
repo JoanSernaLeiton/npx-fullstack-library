@@ -1,10 +1,8 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
-import { db } from "@/shared/db";
-import { todos } from "@/shared/db/schema";
+import { getTodoById } from "@/features/todos/queries/todos.queries";
 import type { ActionResult } from "@/shared/lib/action-result";
 import { createClient } from "@/shared/lib/supabase/server";
 
@@ -20,34 +18,50 @@ export async function addTodoAction(formData: FormData): Promise<ActionResult> {
   } = await supabase.auth.getUser();
   if (!user) return { status: "error", message: "No autenticado" };
 
-  try {
-    await db.insert(todos).values({ userId: user.id, title: title.trim() });
-    revalidatePath("/");
-    return { status: "success", message: "Tarea agregada" };
-  } catch {
-    return { status: "error", message: "Error al agregar la tarea" };
-  }
+  const { error } = await supabase
+    .from("todos")
+    .insert({ user_id: user.id, title: title.trim() });
+  if (error) return { status: "error", message: "Error al agregar la tarea" };
+
+  revalidatePath("/");
+  return { status: "success", message: "Tarea agregada" };
 }
 
 export async function toggleTodoAction(id: string): Promise<ActionResult> {
-  try {
-    const [todo] = await db.select().from(todos).where(eq(todos.id, id));
-    if (!todo) return { status: "error", message: "Tarea no encontrada" };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { status: "error", message: "No autenticado" };
 
-    await db.update(todos).set({ completed: !todo.completed }).where(eq(todos.id, id));
-    revalidatePath("/");
-    return { status: "success", message: "Tarea actualizada" };
-  } catch {
-    return { status: "error", message: "Error al actualizar la tarea" };
-  }
+  const { data: todo, error: fetchError } = await getTodoById(supabase, id, user.id);
+  if (fetchError ?? !todo) return { status: "error", message: "Tarea no encontrada" };
+
+  const { error } = await supabase
+    .from("todos")
+    .update({ completed: !todo.completed })
+    .eq("id", id)
+    .eq("user_id", user.id);
+  if (error) return { status: "error", message: "Error al actualizar la tarea" };
+
+  revalidatePath("/");
+  return { status: "success", message: "Tarea actualizada" };
 }
 
 export async function deleteTodoAction(id: string): Promise<ActionResult> {
-  try {
-    await db.delete(todos).where(eq(todos.id, id));
-    revalidatePath("/");
-    return { status: "success", message: "Tarea eliminada" };
-  } catch {
-    return { status: "error", message: "Error al eliminar la tarea" };
-  }
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { status: "error", message: "No autenticado" };
+
+  const { error } = await supabase
+    .from("todos")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+  if (error) return { status: "error", message: "Error al eliminar la tarea" };
+
+  revalidatePath("/");
+  return { status: "success", message: "Tarea eliminada" };
 }

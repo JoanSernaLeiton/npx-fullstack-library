@@ -11,7 +11,8 @@ readonly: true
 
 ### Authentication & Authorization
 - [ ] Supabase RLS enabled on all tables
-- [ ] Auth check in every protected API route
+- [ ] `getUser()` called at the top of every Server Action and API route before data access
+- [ ] All queries scoped to `user.id` — not relying on RLS alone
 - [ ] Session validation in proxy
 - [ ] No hardcoded credentials or API keys
 
@@ -20,6 +21,8 @@ readonly: true
 - [ ] Zod validation in all Server Actions
 - [ ] No SQL injection vectors (Drizzle parameterized)
 - [ ] No XSS vectors (`dangerouslySetInnerHTML`)
+- [ ] No `as` type assertions on data from DB or external APIs — use Zod `.parse()`
+- [ ] Redirect targets validated: `next`/`redirect` params must start with `/` and not `//`
 
 ### Secrets Management
 - [ ] No `NEXT_PUBLIC_` prefix on secret keys
@@ -29,6 +32,10 @@ readonly: true
 ### Dependencies
 - [ ] Run `pnpm audit` — report Critical/High findings
 - [ ] Review new dependencies for malicious packages
+
+### Rate Limiting
+- [ ] Rate limiting applied to all AI routes (per `security.mdc`)
+- [ ] Rate limiting applied to auth endpoints (per `security.mdc`)
 
 ### Headers & Cookies
 - [ ] CSP header configured in `next.config.ts`

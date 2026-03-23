@@ -1,5 +1,5 @@
 import { execSync } from "child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "fs";
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, readdirSync, symlinkSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import * as p from "@clack/prompts";
@@ -25,8 +25,11 @@ function copyDir(src: string, dest: string, vars: Record<string, string>): void 
       destEntry = "." + entry.slice(1);
     }
     const destPath = join(dest, destEntry);
-    const stat = statSync(srcPath);
-    if (stat.isDirectory()) {
+    const stat = lstatSync(srcPath);
+    if (stat.isSymbolicLink()) {
+      const target = readlinkSync(srcPath);
+      symlinkSync(target, destPath);
+    } else if (stat.isDirectory()) {
       copyDir(srcPath, destPath, vars);
     } else if (entry.endsWith(".tmpl")) {
       const content = readFileSync(srcPath, "utf-8");

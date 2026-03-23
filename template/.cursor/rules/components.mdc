@@ -11,6 +11,13 @@ globs: ["src/**/components/**"]
 - Extend with `className` prop via `cn()` utility
 - New York style, CSS variables for theming
 
+## shadcn CLI
+- Install the shadcn skill for AI-aware context: `npx skills add shadcn/ui`
+- Before writing component code, run `shadcn docs <component>` to get up-to-date API and usage patterns
+- Use `shadcn search <query>` to discover available components
+- Install components with `shadcn add <component>` — never copy-paste component source manually
+- Use `shadcn diff` to check for upstream changes to already-installed components
+
 ## Tailwind v4
 - CSS-native config via `@theme {}` in CSS
 - No `tailwind.config.js` — all config in `tailwind.css`

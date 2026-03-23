@@ -1,9 +1,9 @@
 ---
-description: Next.js 16 App Router patterns.
+description: Next.js 16.2 App Router patterns.
 globs: ["src/app/**"]
 ---
 
-# Next.js 16 Rules
+# Next.js 16.2 Rules
 
 ## App Router Conventions
 - `page.tsx` — public route page component
@@ -11,7 +11,7 @@ globs: ["src/app/**"]
 - `loading.tsx` — Suspense boundary UI
 - `error.tsx` — Error boundary UI
 - `route.ts` — API route handler
-- `proxy.ts` — Request proxy (project root, Node.js runtime)
+- `proxy.ts` — Request proxy (project root, Node.js runtime). Intercepts and rewrites requests before they reach route handlers (e.g., session validation, redirects).
 
 ## Route Groups
 - `(auth)` — unauthenticated routes
@@ -44,3 +44,27 @@ export const metadata: Metadata = {
   description: "Page description",
 };
 ```
+
+## Browser Log Forwarding
+
+Next.js 16.2 can forward browser logs to the terminal. Configure in `next.config.ts`:
+
+```typescript
+const nextConfig: NextConfig = {
+  logging: {
+    browserToTerminal: 'error', // 'error' (default) | 'warn' | true (all) | false (disabled)
+  },
+};
+```
+
+- `'error'` — forwards browser errors only (default)
+- `'warn'` — forwards errors and warnings
+- `true` — forwards all console output
+- `false` — disabled
+
+## Dev Server Lock File
+
+Next.js 16.2 writes `.next/dev/lock` when `next dev` starts. The file contains the PID, port, and URL of the running dev server.
+
+- Agents and scripts must check `.next/dev/lock` before starting `next dev` or `next build` to avoid duplicate processes.
+- If the lock file exists and the PID is still alive, attach to the existing server instead of starting a new one.

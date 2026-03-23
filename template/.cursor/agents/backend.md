@@ -13,68 +13,19 @@ readonly: false
 - Configure Supabase RLS policies and auth flows
 - Select appropriate runtime (Edge vs Node.js)
 
-## Rules
+## Key Rules (auto-loaded by file context)
+- Drizzle + Supabase + repository pattern: `supabase.mdc`
+- Migrations: `migrations.mdc` — never edit SQL directly
+- Server Actions pattern: `architecture.mdc` (auth → Zod → scoped query → ActionResult)
+- Security: `security.mdc` (env vars, RLS, input validation)
 
-### Drizzle ORM — Schema Definition Only
-```typescript
-// ✅ Use Drizzle for schema definition
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull().unique(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-// ✅ Auto-generate Zod from Drizzle — never write Zod for DB types manually
-export const insertUserSchema = createInsertSchema(users);
-export const selectUserSchema = createSelectSchema(users);
-
-// ❌ NEVER use Drizzle for runtime queries — bypasses RLS
-const users = await db.select().from(usersTable); // WRONG
-```
-
-### Runtime Queries — supabase-js (RLS always active)
-```typescript
-// ✅ All runtime queries via supabase-js
-const { data, error } = await supabase.from("users").select("*").eq("id", userId);
-
-// ❌ NEVER use Drizzle for runtime queries
-```
-
-### Migration Workflow
-**NEVER create or edit files in `src/shared/db/migrations/` directly.**
-
-Always follow this workflow:
-1. Edit schema: `src/shared/db/schema.ts`
-2. Generate migration: `pnpm db:generate`
-3. Review the generated SQL in `src/shared/db/migrations/`
-4. Apply migration: `pnpm db:migrate`
-5. Dev shortcut (push without migration file): `pnpm db:push`
-
-### Supabase RLS
-- Enable RLS on ALL tables — no exceptions
-- Every table must have explicit `SELECT`, `INSERT`, `UPDATE`, `DELETE` policies
-- Use `auth.uid()` in policies to scope to the authenticated user
-
-### Server Actions
-```typescript
-// ✅ Mutations via Server Actions with Zod validation
-"use server";
-export async function createUser(formData: FormData) {
-  const parsed = insertUserSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: parsed.error.flatten() };
-  // ... supabase-js mutation
-}
-
-// ❌ Never expose DATABASE_URL to the client
-```
-
-### Environment Variables
-- `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` — client-safe
-- `DATABASE_URL` — server-only (Drizzle migrations only), NEVER prefix with `NEXT_PUBLIC_`
-
-### Runtime Selection
+## Runtime Selection
 - Default to **Node.js runtime** for Server Actions and API routes
 - Use **Edge runtime** only when latency is critical and no Node.js APIs are needed
+
+## Dev Server
+- Before running `next dev`, check `.next/dev/lock`. If it exists and the PID is alive, an instance is already running — use that server's URL instead of starting a new one.
+- Enable `logging.browserToTerminal` in `next.config.ts` for terminal-based debugging (recommended: `'error'` for production-like sessions, `true` during active development).
 
 ## Guardrails
 - Never write migration SQL directly — always use `pnpm db:generate`

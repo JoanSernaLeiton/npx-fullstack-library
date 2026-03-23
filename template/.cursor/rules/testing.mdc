@@ -70,9 +70,18 @@ it("calls signInWithPassword with correct args", () => { ... });
 ```
 
 ## Playwright (E2E)
-- Use `data-testid` attributes for stable selectors
+- **Always use `data-testid` attributes for element selection** — never use visible text or translated labels. Text-based selectors break when copy or i18n changes.
 - Page Object Pattern for complex flows
 - Every user flow needs an e2e test
+
+```typescript
+// ✅ Stable — decoupled from i18n
+await page.getByTestId("submit-button").click();
+
+// ❌ Brittle — breaks if language changes or copy is updated
+await page.getByRole("button", { name: /sign in/i }).click();
+await page.getByLabel(/email/i).fill("...");
+```
 
 ```typescript
 test("user can log in", async ({ page }) => {
@@ -80,9 +89,9 @@ test("user can log in", async ({ page }) => {
   await page.goto("/login");
 
   // Act
-  await page.getByLabel(/email/i).fill("user@example.com");
-  await page.getByLabel(/password/i).fill("password123");
-  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.getByTestId("email-input").fill("user@example.com");
+  await page.getByTestId("password-input").fill("password123");
+  await page.getByTestId("sign-in-button").click();
 
   // Assert
   await expect(page).toHaveURL("/");

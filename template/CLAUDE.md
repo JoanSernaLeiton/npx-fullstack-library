@@ -1,16 +1,33 @@
 @AGENTS.md
+@.claude/rules/general.mdc
+@.claude/rules/architecture.mdc
+@.claude/rules/coding-standards.mdc
 
-# Architecture
+# Context-Specific Rules
 
-Feature-based structure: `src/features/* → src/shared/*` (never reverse).
+Read these rules when working on related files:
+- Data fetching (components, queries, hooks, actions): `.claude/rules/data-fetching.mdc`
+- Security (actions, API routes, auth, config): `.claude/rules/security.mdc`
+- Components (UI, shadcn/ui, Tailwind): `.claude/rules/components.mdc`
+- Forms: `.claude/rules/forms.mdc`
+- Migrations: `.claude/rules/migrations.mdc`
+- Next.js specifics: `.claude/rules/nextjs.mdc`
+- Supabase (Drizzle, RLS, repository pattern): `.claude/rules/supabase.mdc`
+- Testing: `.claude/rules/testing.mdc`
 
-- **Drizzle** = schema + migrations ONLY. Never use Drizzle for runtime queries.
-- **supabase-js** = all runtime queries. RLS is always active.
-- **Zod schemas** for DB types: auto-generate via `drizzle-zod`, never write manually.
-- **Migrations** are auto-generated — NEVER write/edit SQL files in `src/shared/db/migrations/` directly. Use `pnpm db:generate` + `pnpm db:migrate`.
+# Agent Workflow
 
-# Testing
+This project uses specialist agents in `.claude/agents/`. Follow the technical-lead workflow:
 
-- 100% coverage required — `pnpm test:coverage` must pass
-- AAA pattern (Arrange / Act / Assert) in every test
-- Mock only external boundaries (Supabase, HTTP, DB) — never mock internal code
+- **New feature**: requirements (`business-intelligence`) → task breakdown (`technical-lead`) → tests first (`test-qa`) → implementation (`backend`/`frontend`) → review (`code-reviewer`) → security (`security-researcher`)
+- **Bug fix**: reproduce with failing test (`test-qa`) → fix (`backend`/`frontend`) → review (`code-reviewer`)
+- **Refactor**: plan (`technical-lead`) → implement (`backend`/`frontend`) → verify (`test-qa`) → review (`code-reviewer`)
+
+# File Naming
+
+- Server Actions: `name.action.ts` with `"use server"` at top
+- React hooks: `use-name.ts`
+- Components: PascalCase `.tsx`
+- Tests: colocated in `__tests__/`, named `name.test.ts`
+
+# Maintenance Notes

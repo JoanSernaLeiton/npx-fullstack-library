@@ -1,11 +1,9 @@
-import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
 import { logoutAction } from "@/features/auth/actions/logout.action";
 import { AddTodoForm } from "@/features/todos/components/add-todo-form";
 import { TodoList } from "@/features/todos/components/todo-list";
-import { db } from "@/shared/db";
-import { todos } from "@/shared/db/schema";
+import { getTodosByUserId } from "@/features/todos/queries/todos.queries";
 import { createClient } from "@/shared/lib/supabase/server";
 
 export default async function HomePage() {
@@ -14,7 +12,7 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const items = await db.select().from(todos).where(eq(todos.userId, user.id));
+  const { data: items } = await getTodosByUserId(supabase, user.id);
 
   return (
     <main className="container mx-auto max-w-2xl p-8">

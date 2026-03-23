@@ -69,4 +69,18 @@ describe("auth callback route", () => {
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain("/dashboard");
   });
+
+  it("ignores protocol-relative next param to prevent open redirect", async () => {
+    // Arrange
+    mockExchangeCodeForSession.mockResolvedValue({ error: null });
+    const { GET } = await import("../api/auth/callback/route");
+    const req = new Request("http://localhost/api/auth/callback?code=valid-code&next=//evil.com");
+
+    // Act
+    const response = await GET(req);
+
+    // Assert
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost/");
+  });
 });

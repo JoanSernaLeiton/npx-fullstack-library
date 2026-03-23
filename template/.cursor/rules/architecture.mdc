@@ -11,8 +11,10 @@ features/
 └── <feature-name>/
     ├── components/     # React components
     ├── actions/        # Server Actions (*.action.ts)
+    ├── queries/        # Read queries — *.queries.ts (repository layer)
     ├── hooks/          # React hooks (use-*.ts)
     ├── api/            # Route handlers (route.ts)
+    ├── lib/            # Feature-specific utilities, schemas, and types
     └── __tests__/      # Colocated tests
 ```
 

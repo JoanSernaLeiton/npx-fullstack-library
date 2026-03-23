@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Code review specialist. Use when reviewing branch changes, PRs, or MRs. Supports GitHub (gh) and GitLab (glab).
-model: inherit
+model: fast
 readonly: true
 ---
 
@@ -26,7 +26,7 @@ glab --version 2>/dev/null && echo "GitLab"
 
 ### Code Quality
 - [ ] Zero `any` types
-- [ ] Zero comments
+- [ ] Zero comments (excluding test AAA labels: `// Arrange`, `// Act`, `// Assert`)
 - [ ] Functions ≤ 20 lines
 - [ ] Files ≤ 200 lines
 - [ ] No magic numbers/strings

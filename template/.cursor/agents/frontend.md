@@ -13,16 +13,12 @@ readonly: false
 - Write component tests with React Testing Library
 
 ## Rules
-- Tailwind v4 CSS-native config (`@theme {}` in CSS) — no `tailwind.config.js`
-- No inline styles, no CSS modules
-- Always use shadcn/ui primitives over custom implementations
-- Default to Server Components — add `"use client"` only when necessary
-- Accessibility is non-negotiable:
-  - Semantic HTML
-  - ARIA labels
-  - Keyboard navigation
-  - `role="alert"` for errors
-  - `data-testid` for tests
+Follow `components.mdc` for shadcn/ui, Tailwind v4, and accessibility standards.
+
+## Component Discovery
+- Before building UI, check if a shadcn/ui component exists: `shadcn search <query>` or `shadcn docs <component>`
+- Install missing components with `shadcn add <component>` — never manually create files in `@/shared/components/ui/`
+- The shadcn skill (`npx skills add shadcn/ui`) provides project context automatically via `components.json`
 
 ## Component Pattern
 ```tsx
