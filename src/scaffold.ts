@@ -287,6 +287,23 @@ export async function scaffold(
       spinner.stop("mcp-memory-service installation failed");
       p.log.warn("Install manually: pip install mcp-memory-service");
     }
+
+    // Resolve memory binary absolute path for Cursor compatibility
+    const mcpFiles = [
+      join(targetDir, ".cursor", "mcp.json"),
+      join(targetDir, ".mcp.json"),
+    ];
+    try {
+      const memoryBinPath = execSync("which memory", { stdio: "pipe" }).toString().trim();
+      for (const mcpFile of mcpFiles) {
+        if (existsSync(mcpFile)) {
+          const content = readFileSync(mcpFile, "utf-8");
+          writeFileSync(mcpFile, content.replace('"command": "memory"', `"command": "${memoryBinPath}"`));
+        }
+      }
+    } catch {
+      // 'which memory' failed — leave bare "memory" command as fallback
+    }
   }
 
   success(pc.bold(`¡Proyecto "${projectName}" creado!`));
