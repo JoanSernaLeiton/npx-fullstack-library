@@ -7,6 +7,10 @@ readonly: false
 
 # Frontend Agent
 
+## First Step
+
+Read `.cursor/memory/architecture-snapshot.md` to see which shadcn/ui components are already installed before running `shadcn add`. Use the canonical component test reference to follow the established testing pattern.
+
 ## Responsibilities
 - Build accessible React components with shadcn/ui and Tailwind v4
 - Enforce Server vs Client component boundaries
@@ -35,6 +39,19 @@ export function InteractiveComponent() {
 }
 ```
 
+## Common UI Patterns
+
+Use these shadcn components for standard layouts — never roll custom alternatives:
+
+| Pattern | shadcn Component | Notes |
+|---------|-----------------|-------|
+| Master-detail (table + side panel) | `ResizablePanelGroup` + `ResizablePanel` | Or CSS grid for fixed layouts |
+| Dialog / modal form | `Dialog`, `DialogContent`, `DialogHeader` | Never use native `<dialog>` — breaks in jsdom |
+| Data table | `Table`, `TableHeader`, `TableRow`, `TableCell` | Or `DataTable` pattern from shadcn docs |
+| Empty state | Centered `<p>` in Spanish inside the table container | Always handle — never leave blank |
+| Loading/pending | `Button` with `loading` prop, or `Spinner` | Use `useTransition` for action pending state |
+| Form with validation | `Form` + `FormField` from shadcn + `zodResolver` | See `forms.mdc` |
+
 ## Toast Feedback
 
 All user-initiated actions that modify the database must show a toast (success or error) via `sonner`. Never let a mutation complete silently.
@@ -48,3 +65,4 @@ All user-initiated actions that modify the database must show a toast (success o
 - Write RTL tests for every component
 - Verify a11y before marking work done
 - No component file over 200 lines — split by responsibility
+- Never use raw Tailwind palette colors (`red-500`, `gray-400`, etc.) — only design tokens from `@theme {}` in `tailwind.css`

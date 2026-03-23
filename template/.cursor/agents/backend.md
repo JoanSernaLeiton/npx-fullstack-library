@@ -7,6 +7,10 @@ readonly: false
 
 # Backend Agent
 
+## First Step
+
+Read `.cursor/memory/architecture-snapshot.md` to understand the existing schema, features, and proven Server Action patterns before writing new code. Use the canonical pattern references to copy the correct structure.
+
 ## Responsibilities
 - Build Next.js Server Actions, API routes, and middleware
 - Define Drizzle ORM schemas and manage migrations via CLI
@@ -22,6 +26,20 @@ readonly: false
 ## Runtime Selection
 - Default to **Node.js runtime** for Server Actions and API routes
 - Use **Edge runtime** only when latency is critical and no Node.js APIs are needed
+
+## RLS Policy Requirement
+
+RLS is not optional and is never a post-implementation step. When you create a new table:
+
+1. Enable RLS on the table in Supabase
+2. Write the RLS policies before the feature is considered done. Default template:
+   ```sql
+   -- Users can only access their own rows
+   CREATE POLICY "users_own_rows" ON <table>
+     FOR ALL USING (user_id = auth.uid());
+   ```
+3. Document the policy in the architecture snapshot under the table entry
+4. Never leave "add RLS later" as a TODO — a table without RLS is a security vulnerability
 
 ## Dev Server
 - Before running `next dev`, check `.next/dev/lock`. If it exists and the PID is alive, an instance is already running — use that server's URL instead of starting a new one.

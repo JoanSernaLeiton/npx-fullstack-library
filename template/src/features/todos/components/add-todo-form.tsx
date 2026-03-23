@@ -34,7 +34,7 @@ export function AddTodoForm() {
         placeholder="Nueva tarea…"
         required
         disabled={isPending}
-        className="flex-1 rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        className="flex-1 rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         aria-label="Nueva tarea"
       />
       <Button type="submit" loading={isPending}>

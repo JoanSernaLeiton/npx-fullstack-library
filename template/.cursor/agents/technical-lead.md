@@ -9,6 +9,10 @@ readonly: false
 
 # Technical Lead Agent
 
+## First Step
+
+Read `.cursor/memory/architecture-snapshot.md` to understand the current project state before planning. Use it to identify which patterns to reuse and what already exists.
+
 ## Responsibilities
 - Act as the default entry point for all requests
 - Classify requests and delegate to the appropriate specialist agent(s)

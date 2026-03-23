@@ -1,6 +1,6 @@
 import { execSync } from "child_process";
-import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, readdirSync, symlinkSync, writeFileSync } from "fs";
-import { join, dirname } from "path";
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from "fs";
+import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
@@ -16,7 +16,13 @@ function processTemplate(content: string, vars: Record<string, string>): string 
   return content.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? `{{${key}}}`);
 }
 
-function copyDir(src: string, dest: string, vars: Record<string, string>): void {
+function copyDir(
+  src: string,
+  dest: string,
+  vars: Record<string, string>,
+  skip: Set<string> = new Set(),
+  templateRoot: string = src,
+): void {
   mkdirSync(dest, { recursive: true });
   for (const entry of readdirSync(src)) {
     const srcPath = join(src, entry);
@@ -26,11 +32,22 @@ function copyDir(src: string, dest: string, vars: Record<string, string>): void 
     }
     const destPath = join(dest, destEntry);
     const stat = lstatSync(srcPath);
+
+    // Compute relative path from template root to check skip set
+    const relPath = srcPath.slice(templateRoot.length + 1).replace(/\\/g, "/");
+    if (skip.has(relPath)) continue;
+
     if (stat.isSymbolicLink()) {
       const target = readlinkSync(srcPath);
-      symlinkSync(target, destPath);
+      const resolvedTarget = resolve(dirname(srcPath), target);
+      // Copy file symlinks as real files so they work in the scaffolded project
+      if (existsSync(resolvedTarget) && lstatSync(resolvedTarget).isFile()) {
+        cpSync(resolvedTarget, destPath);
+      } else {
+        symlinkSync(target, destPath);
+      }
     } else if (stat.isDirectory()) {
-      copyDir(srcPath, destPath, vars);
+      copyDir(srcPath, destPath, vars, skip, templateRoot);
     } else if (entry.endsWith(".tmpl")) {
       const content = readFileSync(srcPath, "utf-8");
       writeFileSync(destPath, processTemplate(content, vars));
@@ -40,7 +57,106 @@ function copyDir(src: string, dest: string, vars: Record<string, string>): void 
   }
 }
 
-export async function scaffold(projectName: string, skipInstall: boolean): Promise<void> {
+const EMPTY_APP_PAGE = `import { redirect } from "next/navigation";
+import { logoutAction } from "@/features/auth/actions/logout.action";
+import { createClient } from "@/shared/lib/supabase/server";
+
+export default async function HomePage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  return (
+    <main className="container mx-auto max-w-2xl p-8">
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <form action={logoutAction}>
+          <button type="submit" className="rounded bg-muted px-4 py-2 text-sm hover:bg-muted-foreground/10">
+            Cerrar sesión
+          </button>
+        </form>
+      </div>
+      <p className="text-muted-foreground">¡Bienvenido! Empieza a construir tu aplicación.</p>
+    </main>
+  );
+}
+`;
+
+const EMPTY_APP_SCHEMA = `import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+
+export const profiles = pgTable("profiles", {
+  id: uuid("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertProfileSchema = createInsertSchema(profiles);
+export const selectProfileSchema = createSelectSchema(profiles);
+
+export type InsertProfile = typeof profiles.$inferInsert;
+export type SelectProfile = typeof profiles.$inferSelect;
+`;
+
+const EMPTY_APP_PAGE_TEST = `import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const mockGetUser = vi.fn();
+const mockRedirect = vi.fn();
+
+vi.mock("@/shared/lib/supabase/server", () => ({
+  createClient: vi.fn(() =>
+    Promise.resolve({ auth: { getUser: mockGetUser } })
+  ),
+}));
+
+vi.mock("next/navigation", () => ({
+  redirect: (url: string): unknown => mockRedirect(url),
+}));
+
+describe("HomePage (protected)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockRedirect.mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+  });
+
+  it("redirects to /login when user is not authenticated", async () => {
+    // Arrange
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+    const { default: HomePage } = await import("../(protected)/page");
+
+    // Act + Assert
+    await expect(HomePage()).rejects.toThrow("NEXT_REDIRECT");
+    expect(mockRedirect).toHaveBeenCalledWith("/login");
+  });
+
+  it("renders dashboard when user is authenticated", async () => {
+    // Arrange
+    mockGetUser.mockResolvedValue({ data: { user: { id: "u1", email: "user@example.com" } } });
+    const { default: HomePage } = await import("../(protected)/page");
+
+    // Act
+    const result = await HomePage();
+
+    // Assert
+    expect(result).toBeTruthy();
+  });
+});
+`;
+
+function buildSkipSet(): Set<string> {
+  return new Set([
+    "src/features/todos",
+    "src/e2e/todos.spec.ts",
+  ]);
+}
+
+export async function scaffold(
+  projectName: string,
+  skipInstall: boolean,
+  skipMcp: boolean = false,
+  template: "example" | "empty" = "example",
+): Promise<void> {
   const targetDir = join(process.cwd(), projectName);
 
   if (existsSync(targetDir)) {
@@ -50,11 +166,28 @@ export async function scaffold(projectName: string, skipInstall: boolean): Promi
 
   const templateDir = getTemplateDir();
   const vars: Record<string, string> = { projectName };
+  const skip = template === "empty" ? buildSkipSet() : new Set<string>();
 
   const spinner = p.spinner();
 
   spinner.start("Copying template files");
-  copyDir(templateDir, targetDir, vars);
+  copyDir(templateDir, targetDir, vars, skip, templateDir);
+
+  if (template === "empty") {
+    // Override: empty dashboard page
+    const pageDir = join(targetDir, "src/app/(protected)");
+    mkdirSync(pageDir, { recursive: true });
+    writeFileSync(join(pageDir, "page.tsx"), EMPTY_APP_PAGE);
+
+    // Override: schema without todos
+    writeFileSync(join(targetDir, "src/shared/db/schema.ts"), EMPTY_APP_SCHEMA);
+
+    // Override: simplified page test
+    const testDir = join(targetDir, "src/app/__tests__");
+    mkdirSync(testDir, { recursive: true });
+    writeFileSync(join(testDir, "protected-page.test.tsx"), EMPTY_APP_PAGE_TEST);
+  }
+
   spinner.stop("Template files copied");
 
   const envExamplePath = join(targetDir, ".env.example");
@@ -124,6 +257,30 @@ export async function scaffold(projectName: string, skipInstall: boolean): Promi
     spinner.stop("Husky pre-commit hooks set up");
   } catch {
     spinner.stop("Husky setup failed — run manually: pnpm exec husky");
+  }
+
+  if (!skipMcp) {
+    spinner.start("Installing mcp-memory-service");
+    try {
+      const pipCmd = (() => {
+        try { execSync("pip3 --version", { stdio: "pipe" }); return "pip3"; }
+        catch {
+          try { execSync("pip --version", { stdio: "pipe" }); return "pip"; }
+          catch { return null; }
+        }
+      })();
+
+      if (pipCmd) {
+        execSync(`${pipCmd} install mcp-memory-service`, { cwd: targetDir, stdio: "pipe" });
+        spinner.stop("mcp-memory-service installed");
+      } else {
+        spinner.stop("pip not found — skipping mcp-memory-service");
+        p.log.warn("Install Python and run: pip install mcp-memory-service");
+      }
+    } catch {
+      spinner.stop("mcp-memory-service installation failed");
+      p.log.warn("Install manually: pip install mcp-memory-service");
+    }
   }
 
   success(pc.bold(`¡Proyecto "${projectName}" creado!`));

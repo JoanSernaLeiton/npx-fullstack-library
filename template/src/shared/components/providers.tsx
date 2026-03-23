@@ -19,7 +19,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster />
+      <Toaster
+        toastOptions={{
+          classNames: {
+            success: "!bg-success !text-success-foreground !border-success",
+            error: "!bg-destructive !text-destructive-foreground !border-destructive",
+            warning: "!bg-warning !text-warning-foreground !border-warning",
+            info: "!bg-info !text-info-foreground !border-info",
+          },
+        }}
+      />
     </QueryClientProvider>
   );
 }

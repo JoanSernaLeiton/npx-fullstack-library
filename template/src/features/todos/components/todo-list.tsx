@@ -17,7 +17,7 @@ export function TodoList({ items }: TodoListProps) {
 
   if (items.length === 0) {
     return (
-      <p className="mt-4 text-center text-sm text-gray-500">
+      <p className="mt-4 text-center text-sm text-muted-foreground">
         No tienes tareas. ¡Agrega una!
       </p>
     );
@@ -44,10 +44,10 @@ export function TodoList({ items }: TodoListProps) {
               }}
               aria-label={`Marcar "${todo.title}" como completada`}
             />
-            <span className={todo.completed ? "line-through text-gray-400" : ""}>
+            <span className={todo.completed ? "line-through text-muted-foreground" : ""}>
               {todo.title}
             </span>
-            {isPending && <Spinner className="size-4 text-gray-400" />}
+            {isPending && <Spinner className="size-4 text-muted-foreground" />}
           </label>
           <button
             type="button"
@@ -59,7 +59,7 @@ export function TodoList({ items }: TodoListProps) {
                 else toast.success(result.message);
               });
             }}
-            className="rounded px-2 py-1 text-sm text-red-500 hover:bg-red-50"
+            className="rounded px-2 py-1 text-sm text-destructive hover:bg-destructive/10"
             aria-label={`Eliminar "${todo.title}"`}
           >
             Eliminar

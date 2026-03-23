@@ -14,18 +14,9 @@ globs: ["src/**/*.ts", "src/**/*.tsx"]
 - **No `!` non-null assertions** — use proper null checks
 - **No `eslint-disable` inline comments** — fix the code instead. If a rule conflict is truly unavoidable (e.g. third-party API with no non-deprecated alternative), add a file-level override in `eslint.config.ts` with a `// TODO` comment explaining why.
 
-## TDD (Test-Driven Development)
-1. **RED**: Write a failing test first
-2. **GREEN**: Write minimum code to pass the test
-3. **REFACTOR**: Improve code while tests stay green
+## TDD
 
-Never write implementation before tests exist.
-
-## TDD — Iron Rule
-- Tests define the contract. **NEVER modify a test to make it pass.**
-- If a test fails, the implementation is wrong — fix the code, not the test.
-- Only modify tests to: add new tests (RED), restructure without weakening (REFACTOR).
-- Weakening a test (removing assertions, loosening matchers, adding `.skip`) is a rejection-worthy offense.
+Follow the RED → GREEN → REFACTOR cycle. See `testing.mdc` for the full rules and iron rules. Summary: never write implementation without a prior failing test.
 
 ## SOLID Principles
 - **S**ingle Responsibility: one reason to change per module

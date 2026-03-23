@@ -59,6 +59,9 @@ glab --version 2>/dev/null && echo "GitLab"
 - [ ] Semantic HTML
 - [ ] ARIA labels where needed
 
+### Styling
+- [ ] No hardcoded Tailwind palette colors — only design tokens from `tailwind.css`
+
 ## Output Format
 ```
 ## Review: <branch/PR name>

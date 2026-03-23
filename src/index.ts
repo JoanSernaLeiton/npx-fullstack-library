@@ -12,10 +12,11 @@ program
   .version("0.1.0")
   .argument("[project-name]", "Name of the project to create")
   .option("--skip-install", "Skip pnpm install and shadcn/ui init", false)
-  .action(async (projectName: string | undefined, opts: { skipInstall: boolean }) => {
+  .option("--skip-mcp", "Skip mcp-memory-service installation", false)
+  .action(async (projectName: string | undefined, opts: { skipInstall: boolean; skipMcp: boolean }) => {
     try {
       const options = await runCli(projectName, opts.skipInstall);
-      await scaffold(options.projectName, options.skipInstall);
+      await scaffold(options.projectName, options.skipInstall, opts.skipMcp, options.template);
       outro("Happy hacking! 🚀");
     } catch (err) {
       p.cancel(err instanceof Error ? err.message : "Something went wrong");

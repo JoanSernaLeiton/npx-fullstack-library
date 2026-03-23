@@ -46,4 +46,14 @@ The `/create-feature` skill reads the requirements file directly, so the BI conv
 - Components: PascalCase `.tsx`
 - Tests: colocated in `__tests__/`, named `name.test.ts`
 
+# MCP Memory Service
+
+This project uses [mcp-memory-service](https://github.com/doobidoo/mcp-memory-service) for persistent semantic memory across sessions.
+Config is shared via `.cursor/mcp.json` (symlinked to `.mcp.json`).
+
+If not installed automatically during scaffolding:
+```bash
+pip install mcp-memory-service
+```
+
 # Maintenance Notes

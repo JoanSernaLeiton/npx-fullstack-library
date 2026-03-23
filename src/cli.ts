@@ -4,6 +4,7 @@ import { printBanner } from "./utils.js";
 export interface CliOptions {
   projectName: string;
   skipInstall: boolean;
+  template: "example" | "empty";
 }
 
 export async function runCli(
@@ -35,5 +36,20 @@ export async function runCli(
     projectName = result;
   }
 
-  return { projectName, skipInstall };
+  const templateResult = await p.select({
+    message: "What would you like to start with?",
+    options: [
+      { value: "example", label: "Todo example app", hint: "Full working app with todos CRUD" },
+      { value: "empty", label: "Empty app", hint: "Auth + empty dashboard" },
+    ],
+  });
+
+  if (p.isCancel(templateResult)) {
+    p.cancel("Cancelled");
+    process.exit(0);
+  }
+
+  const template = templateResult as "example" | "empty";
+
+  return { projectName, skipInstall, template };
 }

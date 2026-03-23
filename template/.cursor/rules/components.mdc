@@ -24,6 +24,13 @@ globs: ["src/**/components/**"]
 - No inline styles, no CSS modules
 - Use Tailwind utility classes only
 
+## Design Tokens (Required)
+- Always use semantic token classes (`bg-primary`, `text-destructive`, `text-muted-foreground`, `border-border`, etc.)
+- Never use raw Tailwind palette colors (`bg-blue-500`, `text-gray-700`, `text-red-500`, etc.)
+- All colors must reference CSS variables defined in `@theme {}` in `tailwind.css`
+- Available semantic colors: primary, secondary, accent, destructive, success, warning, info, muted, background, foreground, border, input, ring
+- If a needed color does not exist as a token, add it to `@theme {}` in `tailwind.css` first
+
 ## Accessibility (Required)
 - Semantic HTML elements (`<button>`, `<nav>`, `<main>`, etc.)
 - ARIA labels for interactive elements without visible text
