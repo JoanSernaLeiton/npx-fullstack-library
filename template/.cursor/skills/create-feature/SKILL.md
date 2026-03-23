@@ -25,7 +25,24 @@ src/features/<feature-name>/
 └── __tests__/
 ```
 
-### 3. TDD: RED Phase
+### 3. Pre-Test Setup (do this before writing any tests)
+
+Update `vitest.config.ts` to exclude files that cannot be meaningfully tested in jsdom:
+- Drizzle schema file(s) (`src/shared/db/schema.ts`)
+- Pure type-only files (no runtime logic)
+- Portal/browser-API-dependent UI wrappers (e.g., `src/shared/components/ui/sonner.tsx`)
+
+```typescript
+// vitest.config.ts — add to coverage.exclude before writing tests
+exclude: [
+  "src/shared/db/schema.ts",
+  "src/shared/components/ui/sonner.tsx",
+]
+```
+
+Configuring exclusions upfront prevents reactive coverage fixes mid-implementation.
+
+### 4. TDD: RED Phase
 Write ALL test files first:
 - `__tests__/<component>.test.tsx` — component tests
 - `__tests__/use-<feature>.test.ts` — hook tests
@@ -34,16 +51,16 @@ Write ALL test files first:
 
 Run `pnpm test:unit` — all tests must FAIL (RED).
 
-### 4. TDD: GREEN Phase
+### 5. TDD: GREEN Phase
 Implement minimum code to pass each test:
 - Components → actions → hooks → API routes
 
 Run `pnpm test:unit` — all tests must PASS (GREEN).
 
-### 5. Refactor
+### 6. Refactor
 Clean up while keeping tests green.
 
-### 6. Verify
+### 7. Verify
 ```bash
 pnpm test:coverage   # Must show 100%
 pnpm lint            # Must pass with 0 warnings

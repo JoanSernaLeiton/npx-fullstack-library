@@ -94,7 +94,10 @@ const next = searchParams.get("next") ?? "/";
 "script-src 'self' 'unsafe-inline'", // TODO: replace with nonce-based CSP
 "style-src 'self' 'unsafe-inline'",
 
-// ❌ Never — unsafe-eval is forbidden
+// ✅ Dev-only — unsafe-eval for React debugging features (silences installHook.js warning)
+`script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+
+// ❌ Never — unsafe-eval unconditionally in production
 "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
 ```
 

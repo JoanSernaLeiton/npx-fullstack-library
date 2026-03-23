@@ -1,6 +1,7 @@
 ---
-description: Feature-based architecture rules. Always applies.
-alwaysApply: true
+description: Feature-based architecture rules. Applies to all source files.
+alwaysApply: false
+globs: ["src/**"]
 ---
 
 # Architecture Rules

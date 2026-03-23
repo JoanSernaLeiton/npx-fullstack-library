@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const nextConfig: NextConfig = {
   typedRoutes: true,
   logging: {
@@ -21,7 +23,8 @@ const nextConfig: NextConfig = {
           value: [
             "default-src 'self'",
             // TODO: replace 'unsafe-inline' with nonce-based CSP
-            "script-src 'self' 'unsafe-inline'",
+            // 'unsafe-eval' is added in dev only for React's debugging features (never in production)
+            `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob: https:",
             "font-src 'self'",

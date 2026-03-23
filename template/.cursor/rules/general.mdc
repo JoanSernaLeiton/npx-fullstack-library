@@ -1,6 +1,7 @@
 ---
-description: Stack overview and project conventions. Always applies.
-alwaysApply: true
+description: Stack overview and project conventions. Applies to all source files.
+alwaysApply: false
+globs: ["src/**"]
 ---
 
 # Stack Overview

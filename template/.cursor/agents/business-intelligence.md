@@ -52,6 +52,12 @@ As a [user type], I want [goal] so that [reason].
 - Every acceptance criterion maps to at least one test case
 - No mention of database tables, API calls, component names, or file paths
 
+## Language
+
+Write requirements and acceptance criteria in the user's language. However:
+- Acceptance criteria IDs (`AC1`, `AC2`), test case IDs (`TC1`), and technical terms (`ActionResult`, `Server Action`, component names) always remain in English
+- Specify that all code-level text (test `it()` descriptions, variable names, error strings in code) must be written in English — only user-visible strings (UI labels, toast messages, validation messages shown on screen) should be in the target language
+
 ## Guardrails
 - Always ask questions before writing — never assume
 - Document all requirements in `.requirements/` directory

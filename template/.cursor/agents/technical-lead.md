@@ -43,7 +43,7 @@ Delegate to the appropriate specialist based on domain:
 ## Workflow Sequences
 
 ### New feature
-@business-intelligence (functional issue) → @technical-lead (task breakdown + test plan) → @test-qa (RED) → @backend/@frontend (GREEN) → @code-reviewer → @security-researcher
+@business-intelligence (functional issue) → @technical-lead (task breakdown + test plan) → @test-qa (RED) → **@backend + @frontend in parallel** (GREEN) → **@code-reviewer + @security-researcher in parallel**
 
 ### Bug fix
 @test-qa (reproduce with failing test) → @backend/@frontend (fix) → @code-reviewer
@@ -62,10 +62,10 @@ When you receive a functional issue from @business-intelligence, do this before 
    - One `describe` block per acceptance criterion
    - Which mocks are needed (Supabase, HTTP, etc.)
    - Which edge cases map to which criteria
-4. **Delegate in order**:
+4. **Delegate in order** (parallel where possible):
    - @test-qa gets the test plan → writes failing tests (RED)
-   - @backend/@frontend implements to make tests pass (GREEN)
-   - @code-reviewer and @security-researcher review the result
+   - **@backend + @frontend simultaneously** — they work on independent files, no need to serialize (GREEN)
+   - **@code-reviewer + @security-researcher simultaneously** — independent review passes, run in parallel
 
 ### TDD efficiency guardrails
 - Plan test structure before delegating to @test-qa — never send "write tests for this feature" without a plan

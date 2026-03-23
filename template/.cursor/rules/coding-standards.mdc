@@ -1,6 +1,7 @@
 ---
-description: Code quality standards. Always applies to all files.
-alwaysApply: true
+description: Code quality standards. Applies to TypeScript/TSX source files.
+alwaysApply: false
+globs: ["src/**/*.ts", "src/**/*.tsx"]
 ---
 
 # Coding Standards
@@ -61,6 +62,44 @@ const items = schema.parse(data);
 
 // ❌
 const items = data as SupportListItem[];
+```
+
+## Language Rules
+
+- **Code-level text must be in English**: test `it()` descriptions, `describe()` block names, variable names, code comments, developer-facing `Error` constructor messages (never shown to users), `console` output
+- **User-facing text stays in the target language**: UI labels, placeholders, toast messages, form validation messages shown on screen, `ActionResult` error/success strings that end up displayed in the UI
+
+```typescript
+// ✅ Code-level: English
+it("returns error when candidate is not found", async () => { ... });
+throw new Error("Unexpected DB response shape"); // developer-facing, never shown in UI
+
+// ✅ User-facing: target language (Spanish)
+return { success: false, error: "Candidato no encontrado" }; // shown in toast
+toast.error("No se pudo guardar el cambio");
+
+// ❌ Wrong: code-level in wrong language
+it("retorna error si el candidato no existe", async () => { ... });
+```
+
+## Coverage Exclusions (configure upfront, not reactively)
+
+Before writing tests, add exclusions to `vitest.config.ts` for:
+- Drizzle schema definition files (`src/shared/db/schema.ts`)
+- Pure type files (files with only `type`/`interface` exports, no runtime logic)
+- Third-party UI wrapper components that rely on portals or browser APIs not supported in jsdom (e.g., `sonner.tsx`, toast providers)
+
+Configure these exclusions **before writing tests** to avoid reactive coverage fixes mid-implementation.
+
+```typescript
+// vitest.config.ts
+coverage: {
+  exclude: [
+    "src/shared/db/schema.ts",
+    "src/shared/components/ui/sonner.tsx",
+    // add other portal/type-only files here
+  ],
+}
 ```
 
 ## Pre-commit Quality Gates
