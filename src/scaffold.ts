@@ -40,6 +40,36 @@ function createClaudeDir(targetDir: string): void {
   }
 }
 
+function createOpencodeDir(targetDir: string): void {
+  const cursorDir = join(targetDir, ".cursor");
+  const opencodeDir = join(targetDir, ".opencode");
+
+  if (!existsSync(cursorDir)) return;
+
+  const mirrorDirs = ["agents", "rules", "skills"];
+  for (const dir of mirrorDirs) {
+    const srcDir = join(cursorDir, dir);
+    if (!existsSync(srcDir)) continue;
+
+    const destDir = join(opencodeDir, dir);
+    mkdirSync(destDir, { recursive: true });
+
+    for (const entry of readdirSync(srcDir)) {
+      const relTarget = `../../.cursor/${dir}/${entry}`;
+      const destPath = join(destDir, entry);
+      if (!existsSync(destPath)) {
+        symlinkSync(relTarget, destPath);
+      }
+    }
+  }
+
+  const mcpSrc = join(cursorDir, "mcp.json");
+  const mcpDest = join(opencodeDir, "mcp.json");
+  if (existsSync(mcpSrc) && !existsSync(mcpDest)) {
+    symlinkSync("../../.cursor/mcp.json", mcpDest);
+  }
+}
+
 function copyDir(
   src: string,
   dest: string,
@@ -201,6 +231,7 @@ export async function scaffold(
   spinner.start("Copying template files");
   copyDir(templateDir, targetDir, vars, skip, templateDir);
   createClaudeDir(targetDir);
+  createOpencodeDir(targetDir);
 
   if (template === "empty") {
     // Override: empty dashboard page
