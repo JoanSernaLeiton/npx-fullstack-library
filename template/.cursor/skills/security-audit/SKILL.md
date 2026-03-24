@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Run a security audit on the codebase. Checks OWASP Top 10, RLS, secrets, and dependencies.
+description: Run a full security audit on the codebase — checks OWASP Top 10, RLS policies, hardcoded secrets, auth coverage, input validation, XSS vectors, and security headers. Triggers: 'security audit', 'audit security', 'check vulnerabilities', 'scan for secrets', 'check RLS'.
 disable-model-invocation: true
 ---
 

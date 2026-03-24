@@ -19,25 +19,25 @@ Read these rules when working on related files:
 
 This project uses specialist agents in `.claude/agents/`. Follow the technical-lead workflow:
 
-- **New feature**: requirements (`business-intelligence`) → task breakdown (`technical-lead`) → tests first (`test-qa`) → implementation (`backend` + `frontend` **in parallel**) → review (`code-reviewer` + `security-researcher` **in parallel**)
+- **New feature**: `/discover-feature` (Conversation 1) → `/build-feature` (Conversation 2, fresh)
 - **Bug fix**: reproduce with failing test (`test-qa`) → fix (`backend`/`frontend`) → review (`code-reviewer`)
 - **Refactor**: plan (`technical-lead`) → implement (`backend`/`frontend`) → verify (`test-qa`) → review (`code-reviewer`)
 
 ## Recommended: 2-Conversation Workflow for New Features
 
-Split new feature work across two conversations to avoid context exhaustion (hitting >80% context mid-implementation):
+Split new feature work across two conversations to avoid context exhaustion:
 
-**Conversation 1 — Requirements** (low context, can be discarded after)
+**Conversation 1 — Requirements** (Agent mode)
 ```
-@business-intelligence → write .requirements/<feature-name>.md → confirm with user
-```
-
-**Conversation 2 — Implementation** (fresh context, reads spec from file)
-```
-/create-feature  →  reads .requirements/<feature-name>.md  →  full TDD pipeline
+/discover-feature <description>  →  discovery questions  →  writes .requirements/<name>.md
 ```
 
-The `/create-feature` skill reads the requirements file directly, so the BI conversation history is not needed during implementation. This keeps each conversation well under 50% context usage.
+**Conversation 2 — Build** (Agent mode, fresh conversation)
+```
+/build-feature @.requirements/<name>.md  →  planning → TDD pipeline → review → memory sync
+```
+
+The `/build-feature` skill reads the requirements file directly and runs the full pipeline — tech-lead planning, TDD implementation (backend + frontend in parallel), review gate, and memory sync. This keeps each conversation well under 60% context usage.
 
 # File Naming
 
@@ -55,5 +55,17 @@ If not installed automatically during scaffolding:
 ```bash
 pip install mcp-memory-service
 ```
+
+## Memory Skill
+
+Use `/memory` to sync and query project knowledge:
+
+- `/memory sync` — Parse `architecture-snapshot.md` and store each entry in MCP memory (run after scaffolding; `/build-feature` runs this automatically at the end of each feature)
+- `/memory recall "query"` — Semantic search across stored memories (avoids reading the full snapshot)
+- `/memory update` — Merge `status:pending-snapshot` memories back into the snapshot file
+
+## How Agents Use Memory
+
+All agents (`technical-lead`, `frontend`, `backend`, `business-intelligence`, `test-qa`) load context via targeted `search_memory` calls instead of reading the full snapshot. Each agent queries only the domains it needs, saving tokens. If the memory service is unavailable, agents fall back to reading `.cursor/memory/architecture-snapshot.md` directly.
 
 # Maintenance Notes

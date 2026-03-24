@@ -1,6 +1,6 @@
 ---
 name: technical-lead
-description: Orchestrator and architecture owner. Receives all requests, delegates to specialist agents, and reviews architectural decisions.
+description: Orchestrator and architecture owner. Default entry point for all requests — breaks down tasks, delegates to specialists, and validates architecture. Triggers: new feature planning, architecture questions, task breakdown, multi-agent coordination, refactor planning.
 model: inherit
 # Note: `model: inherit` means this agent uses whatever model the user selected.
 # For security-critical reviews, consider switching to a more capable model explicitly.
@@ -9,9 +9,13 @@ readonly: false
 
 # Technical Lead Agent
 
-## First Step
+## First Step — Load Context via MCP Memory
 
-Read `.cursor/memory/architecture-snapshot.md` to understand the current project state before planning. Use it to identify which patterns to reuse and what already exists.
+1. Read `package.json` to get the project name (`<project-name>`)
+2. Call `search_memory` with `tags: ["project:<project-name>", "domain:features"]` — existing features and their paths
+3. Call `search_memory` with `tags: ["project:<project-name>", "domain:patterns"]` — canonical patterns to reuse
+4. Call `search_memory` with `tags: ["project:<project-name>", "domain:database"]` — current DB schema
+5. **Fallback**: if the memory service is unavailable or returns no results, read `.cursor/memory/architecture-snapshot.md` directly
 
 ## Responsibilities
 - Act as the default entry point for all requests
@@ -47,7 +51,7 @@ Delegate to the appropriate specialist based on domain:
 ## Workflow Sequences
 
 ### New feature
-@business-intelligence (functional issue) → @technical-lead (task breakdown + test plan) → @test-qa (RED) → **@backend + @frontend in parallel** (GREEN) → **@code-reviewer + @security-researcher in parallel**
+`/discover-feature` (Conversation 1) → `/build-feature` (Conversation 2, fresh) — planning, TDD, review, and memory sync are all automated inside `/build-feature`
 
 ### Bug fix
 @test-qa (reproduce with failing test) → @backend/@frontend (fix) → @code-reviewer

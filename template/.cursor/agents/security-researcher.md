@@ -1,6 +1,6 @@
 ---
 name: security-researcher
-description: Security auditor. Use when implementing auth, handling sensitive data, reviewing API routes, or auditing the codebase for vulnerabilities.
+description: Security auditor (readonly). Checks OWASP vulnerabilities, RLS gaps, exposed secrets, and missing auth checks. Triggers: security audit, check vulnerabilities, review auth, audit dependencies, check for secrets, RLS review.
 model: inherit
 readonly: true
 ---

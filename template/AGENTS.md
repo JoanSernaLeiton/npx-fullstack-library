@@ -1,3 +1,31 @@
+# Agent Routing
+
+Use the specialist agents in `.cursor/agents/` for focused tasks:
+
+| Agent | Use when |
+|-------|----------|
+| `@technical-lead` | Default entry point — task breakdown, architecture decisions, orchestration |
+| `@backend` | Server Actions, Drizzle schema, Supabase RLS, API routes, migrations |
+| `@frontend` | React components, shadcn/ui, Tailwind, pages, form UI |
+| `@test-qa` | TDD workflow, test writing, coverage gaps, mock setup |
+| `@code-reviewer` | Branch/PR review — readonly, fast model |
+| `@security-researcher` | Security audit, vulnerability check, auth review — readonly |
+| `@business-intelligence` | Requirements discovery, user stories, acceptance criteria — readonly |
+
+# Feature Development Workflow
+
+**New feature** (2 conversations):
+```
+Conversation 1: /discover-feature <description>  →  writes .requirements/<name>.md
+Conversation 2 (fresh): /build-feature @.requirements/<name>.md
+```
+
+**Bug fix:** `@test-qa` (reproduce) → `@backend`/`@frontend` (fix) → `@code-reviewer`
+
+**Refactor:** `@technical-lead` (plan) → `@backend`/`@frontend` (implement) → `@test-qa` (verify) → `@code-reviewer`
+
+**API endpoint only:** `/create-api-route` → `@code-reviewer`
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # Next.js: ALWAYS read docs before coding
@@ -23,7 +51,7 @@ Read `.env.example` for the full list. Key vars:
 # Migrations
 
 Migration files in `src/shared/db/migrations/` are auto-generated. NEVER create, edit, or delete them directly.
-- Edit schema: `src/shared/db/schema.ts`
+- Edit schema: `src/shared/db/*.schema.ts` (one file per table)
 - Generate migration: `pnpm db:generate`
 - Apply migration: `pnpm db:migrate`
 - Push schema (dev only): `pnpm db:push`

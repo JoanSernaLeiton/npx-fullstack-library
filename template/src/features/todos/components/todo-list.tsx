@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { deleteTodoAction, toggleTodoAction } from "../actions/todos.action";
 
 import { Spinner } from "@/shared/components/ui/spinner";
-import type { SelectTodo } from "@/shared/db/schema";
+import type { SelectTodo } from "@/shared/db/todos.schema";
 
 interface TodoListProps {
   items: SelectTodo[];

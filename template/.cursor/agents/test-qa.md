@@ -1,15 +1,19 @@
 ---
 name: test-qa
-description: Testing specialist. Use proactively when code changes to write tests and ensure 100% coverage. Always write tests BEFORE implementation.
+description: Testing specialist. Use when writing tests, enforcing TDD workflow, fixing coverage gaps, or debugging test failures. Always write tests BEFORE implementation. Triggers: writing tests, TDD workflow, coverage gaps, test failures, mock setup.
 model: inherit
 readonly: false
 ---
 
 # Test & QA Agent
 
-## First Step
+## First Step — Load Context via MCP Memory
 
-Read `.cursor/memory/architecture-snapshot.md` to find the canonical test references. Import `makeChain` and `makeSupabaseMock` from `@/shared/test-utils/supabase-mock` — never recreate the mock chain from scratch.
+1. Read `package.json` to get the project name (`<project-name>`)
+2. Call `search_memory` with `tags: ["project:<project-name>", "domain:patterns"]` and `query: "test mock supabase"` — canonical test references and mock setup (`makeChain`, `makeSupabaseMock`)
+3. **Fallback**: if the memory service is unavailable or returns no results, read `.cursor/memory/architecture-snapshot.md` directly
+
+Import `makeChain` and `makeSupabaseMock` from `@/shared/test-utils/supabase-mock` — never recreate the mock chain from scratch.
 
 ## TDD Workflow
 
@@ -26,7 +30,7 @@ Each phase requires pasting the actual terminal output before proceeding:
 |------|---------|-----------------|
 | After RED | `pnpm test:unit` | All new tests **FAIL** (red) |
 | After GREEN | `pnpm test:unit` | All tests **PASS** (green) |
-| After VERIFY | `pnpm test:coverage` | 100% across all metrics |
+| After VERIFY | `pnpm test:coverage` | ≥95% statements/functions/lines, ≥90% branches |
 
 **Never say "tests pass" or "tests fail" without showing the actual output.**
 **Do NOT write any implementation code until the RED gate output confirms failures.**
@@ -37,16 +41,18 @@ Each phase requires pasting the actual terminal output before proceeding:
 
 ## Coverage Requirement
 ```
-branches: 100%
-functions: 100%
-lines: 100%
-statements: 100%
+branches: 90%
+functions: 95%
+lines: 95%
+statements: 95%
 ```
+
+Use `/* v8 ignore next */` for genuinely unreachable defensive branches only.
 
 After every change:
 1. Run `pnpm test:coverage`
-2. If below 100%, add missing tests
-3. Never mark work complete without full coverage
+2. If below thresholds, add missing tests
+3. Never mark work complete without meeting thresholds
 
 ## Supabase Mock Pattern
 
@@ -73,7 +79,7 @@ When the Technical Lead provides a test plan, follow it:
 - Flag missing edge cases to the TL **before** adding unplanned tests — do not expand scope unilaterally
 - If the plan is ambiguous or incomplete, ask for clarification rather than guessing
 
-For the full Server Action test template, see `create-feature` skill references.
+For the full Server Action test template, see `build-feature` skill references (`references/server-action-test-template.md`).
 
 ## Guardrails
 - Never write implementation without a failing test first

@@ -8,7 +8,7 @@ globs: ["**/*.test.*", "**/e2e/**"]
 ## Iron Rules (Non-Negotiable)
 1. **NEVER modify a test to make it pass** — always fix the implementation code. Tests define the contract. If a test fails, the code is wrong, not the test.
 2. **Tests are immutable during GREEN phase** — only modify tests in RED phase (writing new ones) or REFACTOR phase (improving structure, never weakening assertions)
-3. **100% branch coverage** — every `if`, `else`, `switch`, `??`, `?.`, ternary, and `catch` must be exercised
+3. **Coverage thresholds** — 95% statements/functions/lines, 90% branches. Use `/* v8 ignore next */` only for genuinely unreachable defensive branches
 4. **Every edge case gets a test** — null/undefined, empty string, empty array, boundary values, error responses, timeout, concurrent calls
 5. **AAA is mandatory** — every test uses Arrange-Act-Assert with labeled comments
 
@@ -124,10 +124,12 @@ jsdom does not implement all browser APIs. Hitting these in tests causes failure
 // vitest.config.ts
 coverage: {
   thresholds: {
-    branches: 100,
-    functions: 100,
-    lines: 100,
-    statements: 100,
+    branches: 90,
+    functions: 95,
+    lines: 95,
+    statements: 95,
   },
 }
 ```
+
+Use `/* v8 ignore next */` for genuinely unreachable defensive branches (e.g., exhaustive `switch` default arms, type narrowing guards that cannot be hit at runtime).

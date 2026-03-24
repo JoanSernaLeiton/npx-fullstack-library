@@ -45,3 +45,4 @@ If two features share logic, move it to `shared/`.
 - Return typed result objects, use `redirect()` for navigation
 - Actions that mutate data must return `ActionResult` from `@/shared/lib/action-result` — never return `void`
 - The calling component is responsible for showing `toast.success()` / `toast.error()` based on the result
+- NEVER import or call client-only APIs inside server actions (`toast` from sonner, React hooks, `window`, `document`). Server actions run on the server where these APIs do not exist and will throw at runtime.

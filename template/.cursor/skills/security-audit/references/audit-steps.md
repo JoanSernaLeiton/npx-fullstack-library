@@ -16,7 +16,7 @@ grep -r "password\s*=" src/ --include="*.ts"
 Check `.env.example` has no real values.
 
 ### 3. RLS Verification
-For each table in `src/shared/db/schema.ts`:
+For each table in `src/shared/db/*.schema.ts`:
 - Confirm RLS is enabled in Supabase dashboard
 - Confirm explicit policies exist
 

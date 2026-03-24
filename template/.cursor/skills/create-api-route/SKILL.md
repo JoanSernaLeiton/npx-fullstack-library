@@ -1,6 +1,6 @@
 ---
 name: create-api-route
-description: Create a new Next.js API route with validation, auth, and tests. Use when adding API endpoints to a feature.
+description: Create a new Next.js API route with Zod validation, auth check, and TDD tests. Use when adding API endpoints to a feature. Triggers: 'create API route', 'add endpoint', 'new route handler', 'API endpoint'. NOT for: Server Actions (those go in features/*/actions/).
 ---
 
 # Create API Route Skill

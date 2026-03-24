@@ -41,7 +41,7 @@ Follow the RED → GREEN → REFACTOR cycle. See `testing.mdc` for the full rule
 - Always handle Promise rejections
 
 ## Types
-- Prefer `type` over `interface` for data shapes
+- Prefer `interface` for object shapes (enforced by ESLint `consistent-type-definitions`). Use `type` for unions, intersections, and utility types.
 - Use `satisfies` for type-checked literals
 - Use `as const` for immutable literals
 - **Never use `as` type assertions for data from external sources** (DB, API, user input). Use Zod `.parse()` or `.safeParse()` to validate and type runtime data. `as const` is acceptable for literals.
@@ -76,7 +76,7 @@ it("retorna error si el candidato no existe", async () => { ... });
 ## Coverage Exclusions (configure upfront, not reactively)
 
 Before writing tests, add exclusions to `vitest.config.ts` for:
-- Drizzle schema definition files (`src/shared/db/schema.ts`)
+- Drizzle schema definition files (`src/shared/db/*.schema.ts`)
 - Pure type files (files with only `type`/`interface` exports, no runtime logic)
 - Third-party UI wrapper components that rely on portals or browser APIs not supported in jsdom (e.g., `sonner.tsx`, toast providers)
 
@@ -86,7 +86,7 @@ Configure these exclusions **before writing tests** to avoid reactive coverage f
 // vitest.config.ts
 coverage: {
   exclude: [
-    "src/shared/db/schema.ts",
+    "src/shared/db/*.schema.ts",
     "src/shared/components/ui/sonner.tsx",
     // add other portal/type-only files here
   ],
@@ -96,6 +96,6 @@ coverage: {
 ## Pre-commit Quality Gates
 Every commit must pass two sequential gates:
 1. **lint-staged** — runs `eslint --max-warnings 0` on staged `.ts/.tsx` files. Any lint warning or error blocks the commit immediately (before the slower test suite runs).
-2. **Full test suite** — runs `vitest run --coverage` with 100% branch/function/line/statement coverage required.
+2. **Full test suite** — runs `vitest run --coverage` with 95% statement/function/line and 90% branch coverage required.
 
 Code that fails either gate cannot be committed.

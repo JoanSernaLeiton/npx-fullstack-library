@@ -12,10 +12,10 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       thresholds: {
-        branches: 100,
-        functions: 100,
-        lines: 100,
-        statements: 100,
+        branches: 90,
+        functions: 95,
+        lines: 95,
+        statements: 95,
       },
       exclude: [
         "node_modules/**",

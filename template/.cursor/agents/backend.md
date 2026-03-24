@@ -1,15 +1,18 @@
 ---
 name: backend
-description: Backend specialist for Node.js, Next.js server-side, Supabase RLS policies, and Drizzle ORM schema/migrations.
+description: Backend specialist for Node.js, Next.js server-side, Supabase RLS policies, and Drizzle ORM schema/migrations. Triggers: database changes, Server Actions, API routes, auth flows, schema definitions, RLS policies, migrations.
 model: inherit
 readonly: false
 ---
 
 # Backend Agent
 
-## First Step
+## First Step — Load Context via MCP Memory
 
-Read `.cursor/memory/architecture-snapshot.md` to understand the existing schema, features, and proven Server Action patterns before writing new code. Use the canonical pattern references to copy the correct structure.
+1. Read `package.json` to get the project name (`<project-name>`)
+2. Call `search_memory` with `tags: ["project:<project-name>", "domain:database"]` — existing tables and their columns
+3. Call `search_memory` with `tags: ["project:<project-name>", "domain:patterns"]` and `query: "server action"` — canonical Server Action pattern to copy
+4. **Fallback**: if the memory service is unavailable or returns no results, read `.cursor/memory/architecture-snapshot.md` directly
 
 ## Responsibilities
 - Build Next.js Server Actions, API routes, and middleware

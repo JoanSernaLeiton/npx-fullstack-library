@@ -16,6 +16,30 @@ function processTemplate(content: string, vars: Record<string, string>): string 
   return content.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? `{{${key}}}`);
 }
 
+function createClaudeDir(targetDir: string): void {
+  const cursorDir = join(targetDir, ".cursor");
+  const claudeDir = join(targetDir, ".claude");
+
+  if (!existsSync(cursorDir)) return;
+
+  const mirrorDirs = ["agents", "rules", "skills"];
+  for (const dir of mirrorDirs) {
+    const srcDir = join(cursorDir, dir);
+    if (!existsSync(srcDir)) continue;
+
+    const destDir = join(claudeDir, dir);
+    mkdirSync(destDir, { recursive: true });
+
+    for (const entry of readdirSync(srcDir)) {
+      const relTarget = `../../.cursor/${dir}/${entry}`;
+      const destPath = join(destDir, entry);
+      if (!existsSync(destPath)) {
+        symlinkSync(relTarget, destPath);
+      }
+    }
+  }
+}
+
 function copyDir(
   src: string,
   dest: string,
@@ -88,21 +112,18 @@ export default async function HomePage() {
 }
 `;
 
-const EMPTY_APP_SCHEMA = `import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+const EMPTY_APP_BARREL = `export * from "./profiles.schema";\n`;
 
-export const profiles = pgTable("profiles", {
-  id: uuid("id").primaryKey(),
-  email: text("email").notNull().unique(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+const EMPTY_APP_DB_INDEX = `import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 
-export const insertProfileSchema = createInsertSchema(profiles);
-export const selectProfileSchema = createSelectSchema(profiles);
+import * as profiles from "./profiles.schema";
 
-export type InsertProfile = typeof profiles.$inferInsert;
-export type SelectProfile = typeof profiles.$inferSelect;
+const schema = { ...profiles };
+
+const client = postgres(process.env.DATABASE_URL ?? "");
+
+export const db = drizzle(client, { schema });
 `;
 
 const EMPTY_APP_PAGE_TEST = `import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -154,6 +175,7 @@ function buildSkipSet(): Set<string> {
   return new Set([
     "src/features/todos",
     "src/e2e/todos.spec.ts",
+    "src/shared/db/todos.schema.ts",
   ]);
 }
 
@@ -178,6 +200,7 @@ export async function scaffold(
 
   spinner.start("Copying template files");
   copyDir(templateDir, targetDir, vars, skip, templateDir);
+  createClaudeDir(targetDir);
 
   if (template === "empty") {
     // Override: empty dashboard page
@@ -185,8 +208,11 @@ export async function scaffold(
     mkdirSync(pageDir, { recursive: true });
     writeFileSync(join(pageDir, "page.tsx"), EMPTY_APP_PAGE);
 
-    // Override: schema without todos
-    writeFileSync(join(targetDir, "src/shared/db/schema.ts"), EMPTY_APP_SCHEMA);
+    // Override: barrel re-export (profiles only)
+    writeFileSync(join(targetDir, "src/shared/db/schema.ts"), EMPTY_APP_BARREL);
+
+    // Override: db index (profiles only)
+    writeFileSync(join(targetDir, "src/shared/db/index.ts"), EMPTY_APP_DB_INDEX);
 
     // Override: simplified page test
     const testDir = join(targetDir, "src/app/__tests__");

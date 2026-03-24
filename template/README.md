@@ -98,5 +98,204 @@ Husky runs `vitest --coverage` on every commit. The commit is blocked if coverag
 Cursor rules, agents, and skills are preconfigured in `.cursor/`:
 
 - **Rules** (11): always-on guardrails for coding standards, architecture, security, and more
-- **Agents** (7): specialized roles (technical-lead, frontend, backend, test-qa, etc.)
-- **Skills** (4): repeatable workflows (`/create-feature`, `/create-api-route`, `/review-branch`, `/security-audit`)
+- **Agents** (7): specialized roles (`technical-lead`, `frontend`, `backend`, `test-qa`, `business-intelligence`, `code-reviewer`, `security-researcher`)
+- **Skills** (5): `/discover-feature`, `/build-feature`, `/create-api-route`, `/review-branch`, `/security-audit`
+
+### Initial Setup (once per project)
+
+After scaffolding, populate MCP memory so agents load context efficiently:
+
+```
+/memory sync
+```
+
+This parses `.cursor/memory/architecture-snapshot.md` into semantic memory. Agents query only what they need instead of reading the full file.
+
+---
+
+### New Feature Workflow
+
+Everything runs in **Agent mode**. Only two prompts across two conversations.
+
+#### Conversation 1 — Requirements
+
+**Prompt:**
+```
+/discover-feature <describe your feature in plain language>
+```
+
+**What happens:**
+1. Loads existing features from MCP memory to identify relationships
+2. Asks you 9 discovery questions (problem, user flows, edge cases, access rules, etc.)
+3. Confirms understanding with you before writing anything
+4. Writes the functional issue to `.requirements/<feature-name>.md`
+5. Stores the requirement in MCP memory
+
+**Output:** `.requirements/<feature-name>.md` with user story, acceptance criteria, and functional test cases.
+
+> Start a new conversation before the next step.
+
+---
+
+#### Conversation 2 — Build (fresh conversation)
+
+**Prompt:**
+```
+/build-feature @.requirements/<feature-name>.md
+```
+
+**What happens (automated, step by step):**
+
+| Step | What it does |
+|------|-------------|
+| 1. Read spec | Reads `.requirements/<feature-name>.md` |
+| 2. Load context | Queries MCP memory for schema, features, patterns, rules (targeted — no full file read) |
+| 3. **Plan** | Tech-lead role: maps acceptance criteria to tasks, plans test structure, identifies reusable patterns → **asks your approval before coding** |
+| 4. Feature structure | Creates `src/features/<name>/` directory layout |
+| 5. Pre-test setup | Updates `vitest.config.ts` exclusions |
+| 6. TDD RED | Writes all test files. Runs `pnpm test:unit` → must FAIL |
+| 7. TDD GREEN | Runs `@backend` + `@frontend` in parallel. Runs `pnpm test:unit` → must PASS |
+| 8. Refactor | Cleans up while keeping tests green |
+| 9. Verify | Runs `pnpm test:coverage` + `pnpm lint` + `pnpm typecheck` in single pass |
+| 10. Review gate | Runs `@code-reviewer` + `@security-researcher` in parallel |
+| 11. Memory sync | Updates architecture snapshot + runs `/memory sync` |
+
+**Output:** Fully implemented, tested, reviewed feature. Memory updated for the next session.
+
+---
+
+### Example: Hiring Candidates Feature
+
+A real end-to-end walkthrough using the two-conversation workflow.
+
+#### Conversation 1 — Requirements
+
+**Prompt (Agent mode):**
+```
+/discover-feature Gestión de candidatos de contratación.
+
+Vista principal: tabla de candidatos con columnas nombre e identificación (la
+identificación es única por candidato).
+Comportamiento maestro-detalle: al seleccionar una fila de la tabla, mostrar en
+un panel lateral derecho todos los soportes (documentos adjuntos) que pertenecen
+al candidato seleccionado.
+Encima de la tabla, un botón "Agregar candidato" que abre un formulario con los
+campos nombre e identificación. El número de identificación no puede repetirse.
+Toda la UI en español.
+```
+
+> **Why this prompt works well:**
+> - One concern per line — table, selection behavior, side panel, add form, uniqueness rule
+> - Names the UI pattern ("maestro-detalle") so the agent picks the right shadcn components (`ResizablePanelGroup`)
+> - Clarifies "soportes" = documentos adjuntos — no ambiguity
+> - States uniqueness constraint explicitly (becomes a DB unique index + validation rule)
+> - Declares language upfront — no back-and-forth later
+
+**What happens:** The BI agent asks clarifying questions (upload limits? who can add candidates? pagination?), then writes `.requirements/hiring-candidates.md`.
+
+**Output:**
+```
+.requirements/hiring-candidates.md
+├── User Story
+├── Acceptance Criteria (AC1–AC6)
+└── Functional Test Cases (TC1–TC8)
+```
+
+> Start a new conversation before the next step.
+
+---
+
+#### Conversation 2 — Build
+
+**Prompt (Agent mode):**
+```
+/build-feature @.requirements/hiring-candidates.md
+```
+
+**What the automated pipeline produces:**
+
+```
+src/features/hiring-candidates/
+├── components/
+│   ├── candidates-table.tsx         # Table with row selection
+│   ├── candidate-detail-panel.tsx   # Right panel — soportes list
+│   ├── add-candidate-dialog.tsx     # Dialog with name + ID form
+│   └── __tests__/
+│       ├── candidates-table.test.tsx
+│       ├── candidate-detail-panel.test.tsx
+│       └── add-candidate-dialog.test.tsx
+├── actions/
+│   ├── candidates.action.ts         # createCandidate Server Action
+│   └── __tests__/
+│       └── candidates.action.test.ts
+└── queries/
+    ├── candidates.queries.ts        # getCandidates, getSoportes
+    └── __tests__/
+        └── candidates.queries.test.ts
+```
+
+**Planning output (step 3 — shown before coding starts):**
+
+> Backend: new `candidates` table (name, identification UNIQUE), new `soportes` table (candidateId FK), RLS policies, Server Action for createCandidate with Zod validation.
+> Frontend: ResizablePanelGroup layout, CandidatesTable with row selection state, CandidateDetailPanel, AddCandidateDialog with React Hook Form + zodResolver.
+> Tests: 8 unit tests covering unauthenticated, duplicate ID, DB error, happy path for action; RTL tests for each component.
+> Approve to proceed?
+
+**Final output:** Fully tested feature, 0 lint warnings, review gate passed, architecture snapshot updated.
+
+---
+
+### Other Workflows
+
+#### Bug Fix (Agent mode)
+
+```
+@test-qa Reproduce this bug: <describe what's broken and where>
+```
+→ Produces a failing test, then:
+```
+@backend Fix the failing test in <file>
+```
+or `@frontend` for UI bugs, then:
+```
+@code-reviewer Review the changes in src/features/<feature>/
+```
+
+#### Refactor (Agent mode)
+
+```
+@technical-lead Plan refactor for <scope/reason>
+```
+→ Plan output, then:
+```
+@backend Implement the refactor plan
+```
+Then verify + review:
+```
+@test-qa Verify all tests still pass
+@code-reviewer Review the refactor changes
+```
+
+#### Find Context Fast (any mode)
+
+```
+/memory recall "form validation patterns"
+/memory recall "existing auth tables"
+/memory recall "how are errors handled in actions"
+```
+
+---
+
+### Quick Reference
+
+| Task | Mode | Prompt |
+|------|------|--------|
+| Define requirements | Agent | `/discover-feature <description>` |
+| Implement feature | Agent | `/build-feature @.requirements/<name>.md` |
+| Sync memory after changes | Agent | `/memory sync` |
+| Search project knowledge | Any | `/memory recall "query"` |
+| Create API route | Agent | `/create-api-route` |
+| Review a branch or PR | Agent | `/review-branch` |
+| Security audit | Agent | `/security-audit` |
+| Reproduce a bug | Agent | `@test-qa Reproduce: <description>` |
+| Plan an architectural change | Agent | `@technical-lead Plan: <description>` |

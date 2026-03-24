@@ -1,7 +1,6 @@
 ---
-description: Stack overview and project conventions. Applies to all source files.
-alwaysApply: false
-globs: ["src/**"]
+description: Stack overview and project conventions. Always loaded — defines the technology stack, project structure, and naming conventions for this project.
+alwaysApply: true
 ---
 
 # Stack Overview

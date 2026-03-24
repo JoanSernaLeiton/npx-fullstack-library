@@ -64,6 +64,8 @@ Share the Zod schema between client and server from a single source (e.g., `lib/
 
 ## Toast Feedback
 
+> **⚠️ Toast calls belong in client components ONLY.** Never import `sonner` or call `toast()` inside a `"use server"` file. The server action returns `ActionResult`; the component reads the result and shows the toast.
+
 Every action that affects the database MUST show a toast to the user. No mutation should complete silently.
 
 - Use `toast.success(message)` for successful operations

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { insertProfileSchema, selectProfileSchema } from "../db/schema";
+import { insertProfileSchema, selectProfileSchema } from "../db/profiles.schema";
 
 describe("profiles schema", () => {
   it("insertProfileSchema validates required fields", () => {

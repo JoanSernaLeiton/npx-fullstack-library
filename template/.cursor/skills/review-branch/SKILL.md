@@ -1,6 +1,6 @@
 ---
 name: review-branch
-description: Review current branch changes against develop. Runs full code quality checklist.
+description: Review current branch changes against develop — runs full code quality, testing, architecture, and security checklist. Triggers: 'review branch', 'review my changes', 'check branch quality', 'review PR'.
 disable-model-invocation: true
 ---
 

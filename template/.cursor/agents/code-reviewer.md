@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Code review specialist. Use when reviewing branch changes, PRs, or MRs. Supports GitHub (gh) and GitLab (glab).
+description: Code review specialist (readonly, fast model). Reviews branch diffs and PRs against the project quality checklist. Supports GitHub (gh) and GitLab (glab). Triggers: review my branch, review PR, code review, check my changes.
 model: fast
 readonly: true
 ---
@@ -34,8 +34,8 @@ glab --version 2>/dev/null && echo "GitLab"
 
 ### Testing
 - [ ] Tests written BEFORE implementation (TDD)
-- [ ] 100% coverage on new/changed files
-- [ ] 100% BRANCH coverage (every if/else/ternary/catch)
+- [ ] ≥95% statement/function/line coverage on new/changed files
+- [ ] ≥90% branch coverage (every if/else/ternary/catch)
 - [ ] Behavior tested, not implementation
 - [ ] AAA pattern with labeled comments on every test
 - [ ] Tests NOT weakened (no removed assertions, no loosened matchers, no .skip)

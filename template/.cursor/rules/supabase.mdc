@@ -61,7 +61,7 @@ Files in `src/shared/db/migrations/` are **auto-generated** by Drizzle CLI — n
 | `pnpm db:migrate` | Apply pending migrations to the database |
 | `pnpm db:push` | Push schema directly to DB (dev only, no migration file) |
 
-Workflow: edit `src/shared/db/schema.ts` → `pnpm db:generate` → review SQL → `pnpm db:migrate`
+Workflow: edit `src/shared/db/<table>.schema.ts` → `pnpm db:generate` → review SQL → `pnpm db:migrate`
 
 ## Environment Variables
 - `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` — client-safe, used in browser + server
