@@ -20,6 +20,8 @@ git diff develop...<branch-name>
 ### 2. Check Each Changed File
 Apply the full checklist from `references/review-checklist.md` — covers code quality, tests, architecture, security, performance, and accessibility.
 
+**You MUST check every changed file individually. Do not summarize or skip files. Show your analysis for each file before moving to the next.**
+
 ### 3. Generate Report
 ```
 ## Branch Review: <branch-name>

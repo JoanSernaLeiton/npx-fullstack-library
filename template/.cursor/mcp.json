@@ -3,6 +3,10 @@
     "memory": {
       "command": "memory",
       "args": ["server"]
+    },
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
     }
   }
 }

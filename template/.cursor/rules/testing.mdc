@@ -1,6 +1,7 @@
 ---
 description: TDD, Vitest, and Playwright testing standards.
 globs: ["**/*.test.*", "**/e2e/**"]
+alwaysApply: false
 ---
 
 # Testing Standards
@@ -49,7 +50,7 @@ Rules:
 - Mock external dependencies only (HTTP calls, Supabase, DB)
 - Test behavior, not implementation details
 - Colocate tests with source: `features/auth/__tests__/`
-- 100% coverage is non-negotiable
+- Coverage thresholds are non-negotiable (95% statements/functions/lines, 90% branches — see Iron Rule #3)
 
 ```typescript
 // ✅ AAA — tests behavior

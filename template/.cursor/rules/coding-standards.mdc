@@ -10,9 +10,28 @@ globs: ["src/**/*.ts", "src/**/*.tsx"]
 - **Zero `any`** — use `unknown` + type guards or proper generics. `@typescript-eslint/no-explicit-any: error`
 - **Zero comments in production code** — code must be self-documenting through naming. Test AAA labels (`// Arrange`, `// Act`, `// Assert`) are required in tests.
 - **Zero magic numbers/strings** — use typed constants
-- **No `console.log`** in production code — `no-console: warn`
+- **No `console.log`** in production code — `no-console: "error"`
 - **No `!` non-null assertions** — use proper null checks
 - **No `eslint-disable` inline comments** — fix the code instead. If a rule conflict is truly unavoidable (e.g. third-party API with no non-deprecated alternative), add a file-level override in `eslint.config.ts` with a `// TODO` comment explaining why.
+
+## AI Agent Lint Pre-Flight
+
+Before writing any code, internalize these rules. The project runs `eslint --max-warnings 0` — any violation blocks commits. These are the patterns that most commonly trip AI code generation:
+
+- **`no-console: "error"`** — never use `console.*` in production code. Use proper error handling (`throw`) or `ActionResult` error returns.
+- **`strict-boolean-expressions`** — never write `if (value)` for non-boolean types. Use explicit checks:
+  - `string`: `if (str !== "")`
+  - `number`: `if (n !== 0)`
+  - `T | null | undefined`: `if (value !== null && value !== undefined)`
+  - `T[]`: `if (array.length > 0)`
+  - JSX: `{condition !== null && condition !== undefined && <Component />}`
+- **`naming-convention`** — `camelCase` for variables/functions, `PascalCase` for types/interfaces/React components, `UPPER_CASE` allowed for constants. Never use `snake_case` except in `property` selectors (DB columns, JSON keys).
+- **`no-floating-promises`** — always `await` or prefix with `void` for fire-and-forget.
+- **`restrict-template-expressions`** — never interpolate non-string/number values directly: `` `${someObject}` `` → `` `${someObject.toString()}` ``.
+- **`no-unnecessary-condition`** — never check conditions that the type system proves always truthy/falsy.
+- **`no-unsafe-*`** — never pass `any`-typed values to typed parameters. Narrow with Zod or type guards first.
+
+> **Rule of thumb**: If unsure whether a pattern is valid, read `eslint.config.ts` before writing.
 
 ## TDD
 

@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 ## Process
 
+**You MUST execute every step below. Do not skip or summarize steps. Show your findings for each step before moving to the next.**
+
 Execute all 7 audit steps from `references/audit-steps.md`:
 1. Dependency audit (`pnpm audit`)
 2. Secret scan (hardcoded keys)

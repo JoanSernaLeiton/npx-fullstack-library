@@ -1,6 +1,7 @@
 ---
 description: Next.js 16.2 App Router patterns.
 globs: ["src/app/**"]
+alwaysApply: false
 ---
 
 # Next.js 16.2 Rules

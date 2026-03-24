@@ -303,6 +303,17 @@ export async function scaffold(
       }
     }
 
+    spinner.start("Installing shadcn/ui skill");
+    try {
+      execSync("pnpm dlx skills add shadcn/ui", {
+        cwd: targetDir,
+        stdio: "pipe",
+      });
+      spinner.stop("shadcn/ui skill installed");
+    } catch {
+      spinner.stop("shadcn/ui skill install failed — run manually: pnpm dlx skills add shadcn/ui");
+    }
+
   }
 
   spinner.start("Creating initial commit");

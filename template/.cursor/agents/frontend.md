@@ -23,9 +23,19 @@ readonly: false
 Follow `components.mdc` for shadcn/ui, Tailwind v4, and accessibility standards.
 
 ## Component Discovery
-- Before building UI, check if a shadcn/ui component exists: `shadcn search <query>` or `shadcn docs <component>`
-- Install missing components with `shadcn add <component>` — never manually create files in `@/shared/components/ui/`
-- The shadcn skill (`npx skills add shadcn/ui`) provides project context automatically via `components.json`
+
+This project has the **shadcn MCP server** configured. Prefer MCP tools over CLI:
+
+| Task | MCP tool | CLI fallback |
+|------|----------|--------------|
+| Search for a component | `shadcn_search <query>` | `shadcn search <query>` |
+| Read component docs | `shadcn_docs <component>` | `shadcn docs <component>` |
+| Install a component | `shadcn_install <component>` | `shadcn add <component>` |
+| Check for upstream changes | `shadcn_diff <component>` | `shadcn diff <component>` |
+
+**Workflow**: Before building any UI, use `shadcn_search` or `shadcn_docs` to check if a component already exists. Install missing components via MCP or CLI — never manually create files in `@/shared/components/ui/`.
+
+The shadcn skill (`pnpm dlx skills add shadcn/ui`) is installed during scaffolding and provides project context automatically via `components.json`.
 
 ## Component Pattern
 ```tsx
@@ -63,6 +73,12 @@ All user-initiated actions that modify the database must show a toast (success o
 - For direct action calls: read the returned `ActionResult` and show the toast immediately
 - For `useActionState` forms: use a `useEffect` on state changes to trigger toasts
 - Exception: if the action redirects to another page, no success toast is needed
+
+## Debugging with next-browser
+
+`@vercel/next-browser` — terminal access to a running Next.js app for PPR analysis, component tree inspection, network monitoring, and screenshots.
+
+Install: `npx skills add vercel-labs/next-browser`
 
 ## Guardrails
 - Write RTL tests for every component

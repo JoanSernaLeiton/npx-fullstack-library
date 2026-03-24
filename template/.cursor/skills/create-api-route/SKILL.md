@@ -59,4 +59,4 @@ pnpm typecheck
 - [ ] Input validation
 - [ ] Correct runtime (`edge` for AI, `nodejs` default for DB)
 - [ ] Tests written BEFORE implementation
-- [ ] 100% coverage
+- [ ] ≥95% statement/function/line coverage, ≥90% branch coverage

@@ -29,7 +29,31 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-non-null-assertion": "error",
-      "no-console": "warn",
+      "no-console": "error",
+      "@typescript-eslint/strict-boolean-expressions": [
+        "error",
+        {
+          allowString: false,
+          allowNumber: false,
+          allowNullableObject: false,
+          allowNullableBoolean: false,
+          allowNullableString: false,
+          allowNullableNumber: false,
+          allowNullableEnum: false,
+          allowAny: false,
+        },
+      ],
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "default", format: ["camelCase"], leadingUnderscore: "allow" },
+        { selector: "variable", format: ["camelCase", "UPPER_CASE", "PascalCase"], leadingUnderscore: "allow" },
+        { selector: "function", format: ["camelCase", "PascalCase"] },
+        { selector: "typeLike", format: ["PascalCase"] },
+        { selector: "enumMember", format: ["PascalCase"] },
+        { selector: "import", format: null },
+        { selector: "property", format: null },
+        { selector: "parameter", format: ["camelCase"], leadingUnderscore: "allow" },
+      ],
       "react/react-in-jsx-scope": "off",
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
@@ -51,6 +75,8 @@ export default tseslint.config(
     plugins: { vitest: vitestPlugin },
     rules: {
       ...vitestPlugin.configs.recommended.rules,
+      "@typescript-eslint/strict-boolean-expressions": "off",
+      "@typescript-eslint/naming-convention": "off",
     },
   },
   {
@@ -58,6 +84,8 @@ export default tseslint.config(
     plugins: { playwright: playwrightPlugin },
     rules: {
       ...playwrightPlugin.configs["flat/recommended"].rules,
+      "@typescript-eslint/strict-boolean-expressions": "off",
+      "@typescript-eslint/naming-convention": "off",
     },
   },
   {

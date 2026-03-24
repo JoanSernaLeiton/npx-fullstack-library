@@ -1,6 +1,7 @@
 ---
-description: React Hook Form + Server Actions pattern. RISK 4.
-globs: ["**/*form*", "**/*.action.ts"]
+description: React Hook Form + Server Actions pattern. Client-side validation via zodResolver + server-side revalidation in the action.
+globs: ["src/**/*form*", "src/**/*.action.ts"]
+alwaysApply: false
 ---
 
 # Forms Pattern (Risk 4: RHF + Server Actions)

@@ -1,6 +1,7 @@
 ---
-description: Supabase + Drizzle rules. RISK 2 (schema drift).
+description: Supabase + Drizzle rules. Schema changes require migration — never edit migration files directly.
 globs: ["src/shared/db/**", "src/shared/lib/supabase/**"]
+alwaysApply: false
 ---
 
 # Supabase + Drizzle Rules (Risk 2: Zod Schema Drift)

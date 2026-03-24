@@ -1,6 +1,7 @@
 ---
-description: TanStack Query vs RSC data fetching boundaries. RISK 1. Applied when working on components, pages, queries, hooks, or actions.
+description: TanStack Query vs RSC data fetching boundaries. Applied when working on components, pages, queries, hooks, or actions.
 globs: ["src/**/components/**", "src/**/queries/**", "src/**/hooks/**", "src/**/actions/**", "src/app/**"]
+alwaysApply: false
 ---
 
 # Data Fetching Rules (Risk 1: TanStack Query + RSC Boundary)

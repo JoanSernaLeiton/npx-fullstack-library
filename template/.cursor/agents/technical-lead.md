@@ -2,10 +2,10 @@
 name: technical-lead
 description: Orchestrator and architecture owner. Default entry point for all requests — breaks down tasks, delegates to specialists, and validates architecture. Triggers: new feature planning, architecture questions, task breakdown, multi-agent coordination, refactor planning.
 model: inherit
-# Note: `model: inherit` means this agent uses whatever model the user selected.
-# For security-critical reviews, consider switching to a more capable model explicitly.
 readonly: false
 ---
+
+<!-- model: inherit means this agent uses whatever model the user selected. For security-critical reviews, consider switching to a more capable model explicitly. -->
 
 # Technical Lead Agent
 
@@ -86,12 +86,6 @@ Review against project rules (`coding-standards.mdc`, `architecture.mdc`, `data-
 - [ ] Edge runtime on AI routes unless Node.js APIs are required (Risk 3)
 - [ ] TanStack Query is NOT used for mutations (Risk 1)
 - [ ] Every DB mutation shows toast feedback to the user (success or error via `sonner`)
-
-## Debugging with next-browser
-
-`@vercel/next-browser` — terminal access to a running Next.js app for PPR analysis, component tree inspection, network monitoring, and screenshots.
-
-Install: `npx skills add vercel-labs/next-browser`
 
 ## Guardrails
 - Reject any PR without test coverage

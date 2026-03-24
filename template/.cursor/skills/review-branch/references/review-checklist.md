@@ -10,8 +10,8 @@
 
 ## Tests
 - Tests written BEFORE implementation (TDD)
-- 100% coverage on new/changed files
-- 100% BRANCH coverage (every if/else/ternary/catch)
+- ≥95% statement/function/line coverage on new/changed files
+- ≥90% branch coverage (every if/else/ternary/catch)
 - Behavior tested, not implementation
 - AAA pattern with labeled comments on every test
 - Tests NOT weakened (no removed assertions, no loosened matchers, no .skip)
