@@ -51,10 +51,20 @@ The `/build-feature` skill reads the requirements file directly and runs the ful
 This project uses [mcp-memory-service](https://github.com/doobidoo/mcp-memory-service) for persistent semantic memory across sessions.
 Config is shared via `.cursor/mcp.json` (symlinked to `.mcp.json`).
 
-If not installed automatically during scaffolding:
+If not installed automatically during scaffolding, install via `pipx` (works on macOS, Linux, Windows):
+
 ```bash
-pip install mcp-memory-service
+# macOS
+brew install pipx && pipx ensurepath
+pipx install mcp-memory-service
+
+# Linux / Windows
+pip install pipx
+pipx install mcp-memory-service
 ```
+
+> **macOS note:** If you see `SQLite extension loading not supported`, pipx picked Apple's Python.
+> Fix: `pipx install mcp-memory-service --python $(brew --prefix python@3.12)/bin/python3.12`
 
 ## Memory Skill
 

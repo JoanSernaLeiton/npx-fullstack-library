@@ -103,7 +103,22 @@ Cursor rules, agents, and skills are preconfigured in `.cursor/`:
 
 ### Initial Setup (once per project)
 
-After scaffolding, populate MCP memory so agents load context efficiently:
+**1. Install mcp-memory-service** (if not already installed):
+
+```bash
+# macOS
+brew install pipx && pipx ensurepath
+pipx install mcp-memory-service
+
+# Linux / Windows
+pip install pipx
+pipx install mcp-memory-service
+```
+
+> **macOS note:** If you see `SQLite extension loading not supported`, run:
+> `pipx install mcp-memory-service --python $(brew --prefix python@3.12)/bin/python3.12`
+
+**2. Populate MCP memory** so agents load context efficiently:
 
 ```
 /memory sync
