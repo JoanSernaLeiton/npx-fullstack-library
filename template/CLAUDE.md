@@ -76,6 +76,6 @@ Use `/memory` to sync and query project knowledge:
 
 ## How Agents Use Memory
 
-All agents (`technical-lead`, `frontend`, `backend`, `business-intelligence`, `test-qa`) load context via targeted `search_memory` calls instead of reading the full snapshot. Each agent queries only the domains it needs, saving tokens. If the memory service is unavailable, agents fall back to reading `.cursor/memory/architecture-snapshot.md` directly.
+All agents (`technical-lead`, `frontend`, `backend`, `business-analyst`, `test-qa`) load context via targeted `search_memory` calls instead of reading the full snapshot. Each agent queries only the domains it needs, saving tokens. If the memory service is unavailable, agents fall back to reading `.cursor/memory/architecture-snapshot.md` directly.
 
 # Maintenance Notes

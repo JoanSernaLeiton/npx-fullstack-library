@@ -12,4 +12,4 @@ This directory contains feature requirements written in Given/When/Then format.
 1. Define requirements BEFORE starting implementation
 2. Each acceptance criterion maps to at least one test case
 3. Validate implementation against criteria before marking done
-4. Use the `business-intelligence` Cursor agent to help define requirements
+4. Use the `business-analyst` agent to help define requirements

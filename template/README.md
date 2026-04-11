@@ -30,7 +30,20 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 DATABASE_URL=postgresql://postgres.your-project-id:[password]@aws-0-[region].pooler.supabase.com:6543/postgres
 ```
 
-### 2. Apply database migrations
+### 2. Start the MCP memory service
+
+```bash
+docker compose up -d memory
+```
+
+| URL | Purpose |
+|---|---|
+| `http://localhost:8000` | Dashboard — browse, search, and manage memories |
+| `http://localhost:8765/mcp` | MCP endpoint (used by all AI harnesses) |
+
+Memory is stored in `.memory/` (gitignored). The service starts automatically on next boot (`restart: unless-stopped`).
+
+### 3. Apply database migrations
 
 ```bash
 pnpm db:migrate
@@ -98,7 +111,7 @@ Husky runs `vitest --coverage` on every commit. The commit is blocked if coverag
 Cursor rules, agents, and skills are preconfigured in `.cursor/`:
 
 - **Rules** (11): always-on guardrails for coding standards, architecture, security, and more
-- **Agents** (7): specialized roles (`technical-lead`, `frontend`, `backend`, `test-qa`, `business-intelligence`, `code-reviewer`, `security-researcher`)
+- **Agents** (7): specialized roles (`technical-lead`, `frontend`, `backend`, `test-qa`, `business-analyst`, `code-reviewer`, `security-researcher`)
 - **Skills** (5): `/discover-feature`, `/build-feature`, `/create-api-route`, `/review-branch`, `/security-audit`
 
 ### Initial Setup (once per project)

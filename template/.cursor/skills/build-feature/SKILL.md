@@ -20,7 +20,10 @@ If context usage exceeds 60% at any point, stop and tell the user to continue in
 
 ### 1. Read the Requirements
 
-Read `.requirements/<feature-name>.md`. Confirm the spec exists and has acceptance criteria before proceeding. If no spec exists, tell the user to run `/discover-feature <description>` first.
+Read `.requirements/<feature-name>-<timestamp>.md`. Confirm the file exists and contains both a **Functional Task List** (with acceptance criteria) and a **Technical Task List** (with Parallel Execution Plan groups A/B/C) before proceeding.
+
+- If no spec exists → tell the user to run `/discover-feature <description>` first
+- If the file only has functional tasks (old format) → invoke `@technical-lead` to produce the Technical Task List before continuing
 
 ### 2. Load Architecture Context via MCP Memory
 
@@ -45,29 +48,21 @@ pnpm typecheck        # Confirm baseline passes — fix pre-existing errors firs
 
 ### 3. Planning (Tech Lead)
 
-Before any code is written, produce a technical plan and get user approval.
+The requirements file already contains a Technical Task List with parallel execution groups produced during `/discover-feature`. The TL should:
 
-Using the requirements + MCP memory context:
-
-1. **Map acceptance criteria to technical tasks** — one task per agent, scoped to a single concern:
-   - Backend tasks: schema changes, Server Actions, queries, RLS policies
-   - Frontend tasks: components, pages, hooks, shadcn installs
-   - Shared: Zod schemas, type definitions
-
-2. **Plan the test structure**:
-   - List which test files will be created
-   - One `describe` block per acceptance criterion
-   - Which mocks are needed (`makeSupabaseMock`, HTTP mocks, etc.)
-   - Which edge cases map to which criteria
-
-3. **Identify reuse**:
-   - Which canonical patterns to copy (from MCP memory results)
+1. **Read the Parallel Execution Plan** from the requirements file (Groups A/B/C + Review Gate)
+2. **Verify it against current codebase state** — confirm that referenced patterns, schemas, and components still exist
+3. **Identify reuse** from MCP memory:
+   - Which canonical patterns to copy
    - Which shadcn components are already installed vs need installing
    - Which shared utilities apply (`formFieldText`, `firstZodIssueMessage`, etc.)
+4. **Plan the test structure**:
+   - One `describe` block per acceptance criterion
+   - Which mocks are needed (`makeSupabaseMock`, HTTP mocks, etc.)
+   - Which edge cases map to which test cases from the Functional Task List
+5. **Present a brief implementation summary to the user** and wait for approval before proceeding to Step 4.
 
-4. **Present the plan to the user** and wait for approval before proceeding to Step 4.
-
-> Present as a brief summary: what backend will do, what frontend will do, which tests will be written, any risks or decisions that need user input.
+> Summary should cover: execution order (which groups run in parallel), which files will be created/modified, any risks or deviations from the plan.
 
 ### 4. Create Feature Structure
 
@@ -116,7 +111,11 @@ Run `pnpm test:unit` and paste the output. All new tests must **FAIL** (red). If
 
 ### 7. TDD: GREEN Phase
 
-Launch **@backend and @frontend in parallel** — they work on independent files:
+Follow the **Parallel Execution Plan** from the requirements file. Launch agents per group:
+
+- **Group A**: run first (foundation — schema, shared types)
+- **Group B**: launch **@backend and @frontend in parallel** after Group A completes
+- **Group C**: run after Group B (integration, polish)
 
 | @backend handles | @frontend handles |
 |-----------------|-------------------|

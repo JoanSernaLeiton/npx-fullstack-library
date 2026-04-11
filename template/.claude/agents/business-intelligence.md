@@ -1,1 +1,0 @@
-../../.cursor/agents/business-intelligence.md

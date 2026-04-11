@@ -1,0 +1,26 @@
+services:
+  memory:
+    image: doobidoo/mcp-memory-service:latest
+    container_name: mcp-memory
+    ports:
+      - "8000:8000" # Dashboard + REST API
+      - "8765:8765" # MCP streamable-http transport
+    volumes:
+      - ./.memory/chroma:/app/chroma_db
+      - ./.memory/backups:/app/backups
+    environment:
+      MCP_MODE: streamable-http
+      MCP_HTTP_PORT: 8000
+      MCP_HTTP_HOST: 0.0.0.0
+      MCP_SSE_PORT: 8765
+      MCP_SSE_HOST: 0.0.0.0
+      MCP_ALLOW_ANONYMOUS_ACCESS: "true"
+      MEMORY_CHROMA_PATH: /app/chroma_db
+      MEMORY_BACKUPS_PATH: /app/backups
+      PYTHONUNBUFFERED: "1"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped

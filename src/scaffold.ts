@@ -1,6 +1,6 @@
 import { execSync } from "child_process";
-import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from "fs";
-import { join, dirname, resolve } from "path";
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "fs";
+import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
@@ -16,59 +16,6 @@ function processTemplate(content: string, vars: Record<string, string>): string 
   return content.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? `{{${key}}}`);
 }
 
-function createClaudeDir(targetDir: string): void {
-  const cursorDir = join(targetDir, ".cursor");
-  const claudeDir = join(targetDir, ".claude");
-
-  if (!existsSync(cursorDir)) return;
-
-  const mirrorDirs = ["agents", "rules", "skills"];
-  for (const dir of mirrorDirs) {
-    const srcDir = join(cursorDir, dir);
-    if (!existsSync(srcDir)) continue;
-
-    const destDir = join(claudeDir, dir);
-    mkdirSync(destDir, { recursive: true });
-
-    for (const entry of readdirSync(srcDir)) {
-      const relTarget = `../../.cursor/${dir}/${entry}`;
-      const destPath = join(destDir, entry);
-      if (!existsSync(destPath)) {
-        symlinkSync(relTarget, destPath);
-      }
-    }
-  }
-}
-
-function createOpencodeDir(targetDir: string): void {
-  const cursorDir = join(targetDir, ".cursor");
-  const opencodeDir = join(targetDir, ".opencode");
-
-  if (!existsSync(cursorDir)) return;
-
-  const mirrorDirs = ["agents", "rules", "skills"];
-  for (const dir of mirrorDirs) {
-    const srcDir = join(cursorDir, dir);
-    if (!existsSync(srcDir)) continue;
-
-    const destDir = join(opencodeDir, dir);
-    mkdirSync(destDir, { recursive: true });
-
-    for (const entry of readdirSync(srcDir)) {
-      const relTarget = `../../.cursor/${dir}/${entry}`;
-      const destPath = join(destDir, entry);
-      if (!existsSync(destPath)) {
-        symlinkSync(relTarget, destPath);
-      }
-    }
-  }
-
-  const mcpSrc = join(cursorDir, "mcp.json");
-  const mcpDest = join(opencodeDir, "mcp.json");
-  if (existsSync(mcpSrc) && !existsSync(mcpDest)) {
-    symlinkSync("../../.cursor/mcp.json", mcpDest);
-  }
-}
 
 function copyDir(
   src: string,
@@ -91,22 +38,7 @@ function copyDir(
     const relPath = srcPath.slice(templateRoot.length + 1).replace(/\\/g, "/");
     if (skip.has(relPath)) continue;
 
-    if (stat.isSymbolicLink()) {
-      const target = readlinkSync(srcPath);
-      const resolvedTarget = resolve(dirname(srcPath), target);
-      if (existsSync(resolvedTarget)) {
-        const resolvedStat = lstatSync(resolvedTarget);
-        if (resolvedStat.isFile()) {
-          cpSync(resolvedTarget, destPath);
-        } else if (resolvedStat.isDirectory()) {
-          cpSync(resolvedTarget, destPath, { recursive: true });
-        } else {
-          symlinkSync(target, destPath);
-        }
-      } else {
-        symlinkSync(target, destPath);
-      }
-    } else if (stat.isDirectory()) {
+    if (stat.isDirectory()) {
       copyDir(srcPath, destPath, vars, skip, templateRoot);
     } else if (entry.endsWith(".tmpl")) {
       const content = readFileSync(srcPath, "utf-8");
@@ -230,8 +162,6 @@ export async function scaffold(
 
   spinner.start("Copying template files");
   copyDir(templateDir, targetDir, vars, skip, templateDir);
-  createClaudeDir(targetDir);
-  createOpencodeDir(targetDir);
 
   if (template === "empty") {
     // Override: empty dashboard page

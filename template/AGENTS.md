@@ -10,7 +10,7 @@ Use the specialist agents in `.cursor/agents/` for focused tasks:
 | `@test-qa` | TDD workflow, test writing, coverage gaps, mock setup |
 | `@code-reviewer` | Branch/PR review — readonly, fast model |
 | `@security-researcher` | Security audit, vulnerability check, auth review — readonly |
-| `@business-intelligence` | Requirements discovery, user stories, acceptance criteria — readonly |
+| `@business-analyst` | Requirements discovery, BA+TL collaboration, combined plan with functional + technical task lists |
 
 # Feature Development Workflow
 

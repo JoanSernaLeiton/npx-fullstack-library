@@ -35,7 +35,7 @@ Delegate to the appropriate specialist based on domain:
 |---|---|
 | @frontend | UI components, pages, layouts, Tailwind, shadcn/ui, accessibility |
 | @backend | Server Actions, API routes, Supabase RLS, Drizzle schema, migrations |
-| @business-intelligence | Requirements definition, user stories, acceptance criteria |
+| @business-analyst | Requirements definition, user stories, acceptance criteria |
 | @test-qa | Writing tests, TDD workflow, coverage enforcement |
 | @code-reviewer | Branch/PR review (readonly) |
 | @security-researcher | Security audits, vulnerability scanning (readonly) |
@@ -43,7 +43,7 @@ Delegate to the appropriate specialist based on domain:
 ## Delegation Rules
 
 - **Single-domain** → delegate to the matching agent
-- **Cross-domain** → launch multiple agents in parallel (e.g., a new feature needs @business-intelligence for requirements + @backend for API + @frontend for UI)
+- **Cross-domain** → launch multiple agents in parallel (e.g., a new feature needs @business-analyst for requirements + @backend for API + @frontend for UI)
 - Always delegate code review to @code-reviewer — do not duplicate its checklist here
 - Always delegate security audits to @security-researcher
 - The @technical-lead retains final say on all architectural decisions
@@ -61,7 +61,7 @@ Delegate to the appropriate specialist based on domain:
 
 ## Task Breakdown (New Feature)
 
-When you receive a functional issue from @business-intelligence, do this before delegating:
+When you receive a functional issue from @business-analyst, do this before delegating:
 
 1. **Read the functional issue** — understand acceptance criteria and user flows
 2. **Split into technical tasks** — one task per agent, scoped to a single concern
