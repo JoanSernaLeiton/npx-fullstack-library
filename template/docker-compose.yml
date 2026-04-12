@@ -1,6 +1,8 @@
 services:
   memory:
-    image: doobidoo/mcp-memory-service:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.memory
     container_name: mcp-memory
     ports:
       - "8000:8000" # Dashboard + REST API
