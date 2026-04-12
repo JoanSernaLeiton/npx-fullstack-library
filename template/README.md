@@ -36,10 +36,7 @@ DATABASE_URL=postgresql://postgres.your-project-id:[password]@aws-0-[region].poo
 docker compose up -d memory
 ```
 
-| URL | Purpose |
-|---|---|
-| `http://localhost:8000` | Dashboard — browse, search, and manage memories |
-| `http://localhost:8765/mcp` | MCP endpoint (used by all AI harnesses) |
+MCP endpoint: `http://localhost:8765/mcp` (used by all AI harnesses)
 
 Memory is stored in `.memory/` (gitignored). The service starts automatically on next boot (`restart: unless-stopped`).
 
