@@ -33,7 +33,7 @@ services:
     volumes:
       - ./.memory/data:/app/data
     environment:
-      MCP_STANDALONE_MODE: "1"
+      MCP_MODE: http
       MCP_HTTP_HOST: 0.0.0.0
       MCP_HTTP_PORT: 8000
       MCP_ALLOW_ANONYMOUS_ACCESS: "true"
