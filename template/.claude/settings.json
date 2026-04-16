@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "memory": {
-      "type": "http",
-      "url": "http://localhost:8765/mcp"
+      "command": "docker",
+      "args": ["exec", "-i", "tribu-mcp-memory", "python", "-u", "-m", "mcp_memory_service.server"]
     },
     "shadcn": {
       "command": "npx",

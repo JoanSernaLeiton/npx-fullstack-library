@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "memory": {
+      "type": "local",
+      "command": ["docker", "exec", "-i", "{{projectName}}-mcp-memory", "python", "-u", "-m", "mcp_memory_service.server"],
+      "enabled": true,
+      "timeout": 60000
+    },
+    "shadcn": {
+      "type": "local",
+      "command": ["npx", "-y", "shadcn@latest", "mcp"],
+      "enabled": true,
+      "timeout": 10000
+    },
+    "supabase": {
+      "type": "remote",
+      "url": "https://mcp.supabase.com/mcp?features=docs",
+      "enabled": true,
+      "timeout": 30000
+    }
+  }
+}

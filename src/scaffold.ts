@@ -156,7 +156,17 @@ export async function scaffold(
 
   const templateDir = getTemplateDir();
   const vars: Record<string, string> = { projectName };
-  const skip = template === "empty" ? buildSkipSet() : new Set<string>();
+  const BASE_SKIP = new Set([
+    "docker-compose.yml",
+    ".mcp.json",
+    ".cursor/mcp.json",
+    ".claude/settings.json",
+    "opencode.json",
+  ]);
+  const skip =
+    template === "empty"
+      ? new Set([...BASE_SKIP, ...buildSkipSet()])
+      : new Set(BASE_SKIP);
 
   const spinner = p.spinner();
 
