@@ -33,12 +33,14 @@ DATABASE_URL=postgresql://postgres.your-project-id:[password]@aws-0-[region].poo
 ### 2. Start the MCP memory service
 
 ```bash
-docker compose up -d memory
+docker compose up -d
 ```
 
-MCP endpoint: `http://localhost:8765/mcp` (used by all AI harnesses)
+This starts two containers:
+- **`tribu-mcp-memory`** — MCP server (stdio via `docker exec`, used by all AI harnesses)
+- **`tribu-mcp-memory-dashboard`** — HTTP dashboard at `http://localhost:8000`
 
-Memory is stored in `.memory/` (gitignored). The service starts automatically on next boot (`restart: unless-stopped`).
+Memory is stored in `.memory/data/memory.db` (gitignored). Both containers restart automatically (`restart: unless-stopped`).
 
 ### 3. Apply database migrations
 
@@ -113,22 +115,7 @@ Cursor rules, agents, and skills are preconfigured in `.cursor/`:
 
 ### Initial Setup (once per project)
 
-**1. Install mcp-memory-service** (if not already installed):
-
-```bash
-# macOS
-brew install pipx && pipx ensurepath
-pipx install mcp-memory-service
-
-# Linux / Windows
-pip install pipx
-pipx install mcp-memory-service
-```
-
-> **macOS note:** If you see `SQLite extension loading not supported`, run:
-> `pipx install mcp-memory-service --python $(brew --prefix python@3.12)/bin/python3.12`
-
-**2. Populate MCP memory** so agents load context efficiently:
+**Populate MCP memory** so agents load context efficiently:
 
 ```
 /memory sync
